@@ -312,6 +312,20 @@ export interface operations {
                     "application/json": components["schemas"]["Profile-Output"];
                 };
             };
+            /** @description Missing or invalid authentication token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Missing or invalid authentication token"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorDTO"];
+                };
+            };
             /** @description The resume file is larger than 5 MB */
             413: {
                 headers: {
@@ -403,6 +417,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobPosting"][];
+                };
+            };
+            /** @description Missing or invalid authentication token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Missing or invalid authentication token"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorDTO"];
                 };
             };
             /** @description Validation Error */

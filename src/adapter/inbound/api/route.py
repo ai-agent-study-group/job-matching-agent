@@ -2,13 +2,14 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, Request
+from fastapi import APIRouter, Depends, File, Request
 from pydantic_ai.exceptions import AgentRunError
 
 from adapter.inbound.agent.search import extract_jobs
 from adapter.inbound.api.document_parser import document_to_text
 from adapter.inbound.api.dto import ProfileRequestDTO
-from adapter.inbound.api.error import agent_error, agent_errors, resume_file_errors
+from adapter.inbound.api.error import agent_error, agent_errors, auth_errors, resume_file_errors
+from adapter.inbound.auth import current_user
 from domain.job import JobPosting
 from domain.profile import Profile
 
@@ -25,7 +26,9 @@ def health() -> dict[str, str]:
     "/api/profile",
     tags=["profile"],
     summary="Extract a profile from a resume",
+    dependencies=[Depends(current_user)],
     responses={
+        **auth_errors(),
         **resume_file_errors(),
         **agent_errors("Profile extraction failed"),
     },
@@ -49,7 +52,11 @@ async def profile(body: Annotated[ProfileRequestDTO, File()], request: Request) 
     "/api/search",
     tags=["search"],
     summary="Search job postings for a profile",
-    responses=agent_errors("Job search failed"),
+    dependencies=[Depends(current_user)],
+    responses={
+        **auth_errors(),
+        **agent_errors("Job search failed"),
+    },
 )
 async def search(body: Profile, request: Request) -> list[JobPosting]:
     """Search the job sources through the MCP tools for postings that match the profile.

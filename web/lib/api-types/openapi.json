@@ -59,6 +59,19 @@
               }
             }
           },
+          "401": {
+            "description": "Missing or invalid authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDTO"
+                },
+                "example": {
+                  "detail": "Missing or invalid authentication token"
+                }
+              }
+            }
+          },
           "413": {
             "description": "The resume file is larger than 5 MB",
             "content": {
@@ -135,7 +148,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/search": {
@@ -167,6 +185,19 @@
                   },
                   "type": "array",
                   "title": "Response Search"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDTO"
+                },
+                "example": {
+                  "detail": "Missing or invalid authentication token"
                 }
               }
             }
@@ -220,7 +251,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     }
   },
@@ -670,6 +706,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }
