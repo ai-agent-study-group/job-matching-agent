@@ -108,7 +108,7 @@ uv run pre-commit install          # 커밋 전 ruff 검사 · FE 타입 생성 
 | `LOGFIRE_TOKEN` | 선택 | 선택 | 없으면 관찰 데이터를 보내지 않음 (아래 Logfire) |
 | `AUTHKIT_DOMAIN` | 넣지 않음 | 필수 | `/mcp` 로그인을 맡는 WorkOS AuthKit 주소 (예: `https://jma.authkit.app`). 없으면 `/mcp`가 로그인 없이 열림 |
 | `BASE_URL` | 넣지 않음 | 필수 | 서버의 공개 주소. `AUTHKIT_DOMAIN`만 있고 이 값이 없으면 앱이 시작되지 않음 |
-| `WORKOS_CLIENT_ID` | `/api` 호출 시 필수 | 필수 | `/api` 로그인 토큰을 검사하는 WorkOS Client ID. 없으면 `/api` 요청은 401로 막힘 |
+| `WORKOS_CLIENT_ID` | 넣지 않음 | 필수 | `/api` 로그인 토큰을 검사하는 WorkOS Client ID. 없으면 `/api`가 로그인 없이 열림 |
 | `PORT` | 넣지 않음 | Railway가 넣음 | 앱이 열리는 포트 |
 
 `AUTHKIT_DOMAIN`과 `BASE_URL`의 값과 WorkOS 설정은 [BE 티켓 39](https://github.com/ai-agent-study-group/job-matching-agent/wiki/BE-티켓-39)에 있습니다. 로컬 `.env`는 아래처럼 적습니다.

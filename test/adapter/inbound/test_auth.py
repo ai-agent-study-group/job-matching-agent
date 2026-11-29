@@ -1,7 +1,7 @@
 """인증: /mcp와 /api의 WorkOS 로그인 토큰 검사.
 
 /mcp: AUTHKIT_DOMAIN이 있을 때만 로그인 검사가 붙음. AuthKit 도메인은 가짜 주소.
-/api: /api/profile, /api/search는 토큰이 없거나 틀리면 401, /health는 토큰 없이 200.
+/api: WORKOS_CLIENT_ID가 있을 때만 로그인 검사가 붙음. /health는 항상 토큰 없이 200.
 """
 
 import asyncio
@@ -20,7 +20,8 @@ from service.registry import RegistryService
 
 DOMAIN = "https://jma-test.authkit.app"
 BASE_URL = "https://jma.example.com"
-WORKOS_ISSUER = "https://api.workos.com/"
+CLIENT_ID = "client_123"
+WORKOS_ISSUER = f"https://api.workos.com/user_management/{CLIENT_ID}"
 KEY_PAIR = RSAKeyPair.generate()
 
 
@@ -105,12 +106,12 @@ def test_no_workos_client_id_means_no_api_auth(monkeypatch):
 
 def test_workos_client_id_creates_jwt_verifier(monkeypatch):
     """WORKOS_CLIENT_ID가 있으면 WorkOS 공개키 주소와 발급자로 JWTVerifier를 만든다."""
-    monkeypatch.setenv("WORKOS_CLIENT_ID", "client_123")
+    monkeypatch.setenv("WORKOS_CLIENT_ID", CLIENT_ID)
 
     verifier = create_api_auth()
 
     assert isinstance(verifier, JWTVerifier)
-    assert verifier.jwks_uri == "https://api.workos.com/sso/jwks/client_123"
+    assert verifier.jwks_uri == f"https://api.workos.com/sso/jwks/{CLIENT_ID}"
     assert verifier.issuer == WORKOS_ISSUER
 
 
@@ -170,19 +171,22 @@ def test_api_with_invalid_token_is_401(path, kwargs, token):
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-def test_api_without_verifier_is_401():
-    """api_auth가 없어도 Bearer 토큰을 보낸 /api 요청은 500 대신 401을 돌려준다."""
+def test_api_without_verifier_is_open(monkeypatch):
+    """api_auth가 없으면 토큰 없이도 /api 요청이 통과한다.
+
+    목적: 로컬 실행과 FE 로그인(#78) 전 배포에서는 WORKOS_CLIENT_ID 없이 열려 있어야 함.
+    """
     app = create_app(api_auth=None)
-    token = KEY_PAIR.create_token(subject="user_123", issuer=WORKOS_ISSUER)
 
-    response = TestClient(app).post(
-        "/api/profile",
-        headers={"Authorization": f"Bearer {token}"},
-        data={"resume": "Data Analyst"},
-    )
+    class FakeProfileAgent:
+        async def run(self, resume: str):
+            return SimpleNamespace(output=Profile())
 
-    assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
+    monkeypatch.setattr(app.state, "profile_agent", FakeProfileAgent(), raising=False)
+
+    response = TestClient(app).post("/api/profile", data={"resume": "Data Analyst"})
+
+    assert response.status_code == 200
 
 
 def test_health_without_token_is_200():

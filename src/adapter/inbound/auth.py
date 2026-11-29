@@ -14,7 +14,7 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 from fastmcp.server.auth.providers.jwt import JWTVerifier
 from fastmcp.server.auth.providers.workos import AuthKitProvider
 
-_bearer = HTTPBearer()
+_bearer = HTTPBearer(auto_error=False)
 
 
 def create_mcp_auth() -> AuthKitProvider | None:
@@ -28,23 +28,25 @@ def create_mcp_auth() -> AuthKitProvider | None:
 
 
 def create_api_auth() -> JWTVerifier | None:
-    # WORKOS_CLIENT_ID가 없으면 검증기를 만들지 않음 (/health · /mcp는 그대로 동작, /api는 401로 막힘)
+    # WORKOS_CLIENT_ID가 없으면 인증 없이 열림 (로컬 실행 · 테스트)
     client_id = os.environ.get("WORKOS_CLIENT_ID")
     if not client_id:
         return None
     return JWTVerifier(
         jwks_uri=f"https://api.workos.com/sso/jwks/{client_id}",
-        issuer="https://api.workos.com/",
+        issuer=f"https://api.workos.com/user_management/{client_id}",
     )
 
 
 async def current_user(
     request: Request,
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(_bearer)],
-) -> AccessToken:
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> AccessToken | None:
     """Authorization Bearer 토큰을 검사해 로그인한 사용자를 돌려준다."""
     verifier: TokenVerifier | None = getattr(request.app.state, "api_auth", None)
-    token = await verifier.verify_token(credentials.credentials) if verifier else None
+    if verifier is None:
+        return None
+    token = await verifier.verify_token(credentials.credentials) if credentials else None
     if token is None:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
