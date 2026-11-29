@@ -1,4 +1,4 @@
-"""/api 오류 응답: agent 실패를 HTTP 오류로 바꾸고, 같은 내용을 Swagger에 적음."""
+"""/api 오류 응답: 오류 응답과 같은 내용을 Swagger에 적음."""
 
 import logging
 
@@ -15,6 +15,9 @@ from adapter.inbound.api.dto import ErrorDTO
 
 logger = logging.getLogger(__name__)
 
+# 인증 실패 응답 detail과 Swagger 설명 · 예시가 같이 씀
+AUTH_ERROR_REASON = "Missing or invalid authentication token"
+
 # agent 실패의 상태 코드별 원인. 응답 detail과 Swagger 설명이 같이 씀.
 # LLM 제공자의 오류 원문은 내부 정보가 섞여 있어 내보내지 않고 서버 로그에만 남김
 AGENT_ERROR_REASONS = {
@@ -22,6 +25,17 @@ AGENT_ERROR_REASONS = {
     status.HTTP_503_SERVICE_UNAVAILABLE: "The LLM is rate limited or overloaded. Try again later",
     status.HTTP_504_GATEWAY_TIMEOUT: "The LLM did not respond in time. Try again later",
 }
+
+
+def auth_errors() -> dict:
+    """Swagger에 적을 인증 실패 응답."""
+    return {
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorDTO,
+            "description": AUTH_ERROR_REASON,
+            "content": {"application/json": {"example": {"detail": AUTH_ERROR_REASON}}},
+        }
+    }
 
 
 def agent_error(error: AgentRunError, step: str) -> HTTPException:

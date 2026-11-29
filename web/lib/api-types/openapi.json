@@ -65,6 +65,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorDTO"
+                },
+                "example": {
+                  "detail": "Missing or invalid authentication token"
                 }
               }
             }
@@ -192,6 +195,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorDTO"
+                },
+                "example": {
+                  "detail": "Missing or invalid authentication token"
                 }
               }
             }

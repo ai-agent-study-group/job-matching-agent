@@ -318,6 +318,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "detail": "Missing or invalid authentication token"
+                     *     }
+                     */
                     "application/json": components["schemas"]["ErrorDTO"];
                 };
             };
@@ -420,6 +425,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "detail": "Missing or invalid authentication token"
+                     *     }
+                     */
                     "application/json": components["schemas"]["ErrorDTO"];
                 };
             };

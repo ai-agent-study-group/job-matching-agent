@@ -14,6 +14,8 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 from fastmcp.server.auth.providers.jwt import JWTVerifier
 from fastmcp.server.auth.providers.workos import AuthKitProvider
 
+from adapter.inbound.api.error import AUTH_ERROR_REASON
+
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -50,7 +52,7 @@ async def current_user(
     if token is None:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
-            "Invalid or expired token",
+            AUTH_ERROR_REASON,
             headers={"WWW-Authenticate": "Bearer"},
         )
     return token

@@ -12,6 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from fastmcp.server.auth.providers.jwt import JWTVerifier, RSAKeyPair
 
+from adapter.inbound.api.error import AUTH_ERROR_REASON
 from adapter.inbound.auth import create_api_auth, create_mcp_auth
 from adapter.inbound.mcp.server import create_server
 from domain.profile import Profile
@@ -130,6 +131,7 @@ def test_api_without_token_is_401(path, kwargs):
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
+    assert response.json() == {"detail": AUTH_ERROR_REASON}
 
 
 @pytest.mark.parametrize(
@@ -169,6 +171,7 @@ def test_api_with_invalid_token_is_401(path, kwargs, token):
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
+    assert response.json() == {"detail": AUTH_ERROR_REASON}
 
 
 def test_api_without_verifier_is_open(monkeypatch):
