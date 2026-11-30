@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "lucide-react";
@@ -11,10 +12,13 @@ import {
 } from "@/domain/match/labels";
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
 import { MOCK_CARD, MockAlert, MockBadge } from "@/components/shared/MockAlert";
-import { IS_MOCK, getMatch } from "@/lib/api/match";
+import { IS_MOCK, getMatch } from "@/data/match/mock";
 import { cn } from "@/utils/style";
 
 type Params = Promise<{ source: string; id: string }>;
+
+// metadata와 페이지가 같은 요청 안에서 한 번만 가져오게 함 (fetch로 바뀌어도 요청 1번)
+const loadMatch = cache(getMatch);
 
 /**
  * 공고 제목으로 상세 페이지 metadata를 만듭니다. 개인 매칭 결과라 색인에서 뺍니다.
@@ -28,7 +32,7 @@ export const generateMetadata = async ({
   params: Params;
 }): Promise<Metadata> => {
   const { source, id } = await params;
-  const match = await getMatch(source, decodeURIComponent(id));
+  const match = await loadMatch(source, id);
   return {
     title: match ? match.posting.title : "매칭 결과",
     description: match
@@ -46,7 +50,7 @@ export const generateMetadata = async ({
  */
 export default async function MatchDetailPage({ params }: { params: Params }) {
   const { source, id } = await params;
-  const match = await getMatch(source, decodeURIComponent(id));
+  const match = await loadMatch(source, id);
   if (!match) notFound();
   const { posting, result } = match;
 

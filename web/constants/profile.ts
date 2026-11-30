@@ -25,4 +25,9 @@ export const RESUME_MAX_LENGTH = 20_000;
 
 /** 이력서 파일 조건. BE와 같음 (src/adapter/inbound/api/document_parser.py) */
 export const RESUME_FILE_EXTENSIONS = [".pdf", ".docx"];
-export const RESUME_FILE_MAX_SIZE = 5 * 1024 * 1024;
+export const RESUME_FILE_MAX_SIZE_MB = 5;
+export const RESUME_FILE_MAX_SIZE = RESUME_FILE_MAX_SIZE_MB * 1024 * 1024;
+/** 화면에 보이는 파일 형식. 예: "PDF · DOCX" */
+export const RESUME_FILE_TYPES_LABEL = RESUME_FILE_EXTENSIONS.map((ext) =>
+  ext.slice(1).toUpperCase(),
+).join(" · ");

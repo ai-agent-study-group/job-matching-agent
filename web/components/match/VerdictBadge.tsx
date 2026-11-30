@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleDashed, CircleHelp, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { VERDICT } from "@/domain/match/labels";
-import type { Check } from "@/lib/api/match";
+import type { Check } from "@/lib/api-types/schemas";
 import { cn } from "@/utils/style";
 
 const STYLE: Record<

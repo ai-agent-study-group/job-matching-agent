@@ -1,7 +1,3 @@
-import type { components } from "@/lib/api-types/api.generated";
-
-export type Profile = components["schemas"]["Profile-Output"];
-
 const SENIORITY: Record<string, string> = {
   intern: "인턴",
   junior: "주니어",

@@ -1,4 +1,4 @@
-import type { Check } from "@/lib/api/match";
+import type { Check } from "@/lib/api-types/schemas";
 
 export const VERDICT: Record<Check["verdict"], string> = {
   met: "충족",

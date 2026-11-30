@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
 import { MOCK_CARD, MockAlert, MockBadge } from "@/components/shared/MockAlert";
 import { countMet, formatScore } from "@/domain/match/labels";
-import { IS_MOCK, getMatches } from "@/lib/api/match";
+import { IS_MOCK, getMatches } from "@/data/match/mock";
 import { cn } from "@/utils/style";
 
 // 개인 매칭 결과라 색인에서 뺌 (TECH.md SEO)

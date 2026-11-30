@@ -6,7 +6,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
-import type { Profile } from "@/domain/profile/labels";
+import { SEARCH_ERRORS, apiErrorMessage } from "@/domain/api-error";
+import type { Profile } from "@/lib/api-types/schemas";
 import { postSearch } from "@/lib/api/search";
 import { Loading } from "./Loading";
 
@@ -46,7 +47,7 @@ export const JobSearch = ({ profile }: { profile: Profile }) => {
           <CircleAlert aria-hidden />
           <AlertTitle>공고 찾기 실패</AlertTitle>
           <AlertDescription>
-            {error.message}
+            {apiErrorMessage(error, SEARCH_ERRORS)}
             <Button
               variant="outline"
               size="sm"

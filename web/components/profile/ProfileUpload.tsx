@@ -11,9 +11,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import {
   RESUME_FILE_EXTENSIONS,
+  RESUME_FILE_MAX_SIZE_MB,
+  RESUME_FILE_TYPES_LABEL,
   RESUME_MAX_LENGTH,
   SAMPLE_RESUME,
 } from "@/constants/profile";
+import { PROFILE_ERRORS, apiErrorMessage } from "@/domain/api-error";
 import { resumeFileError, resumeTextError } from "@/domain/profile/resume";
 import { postProfile } from "@/lib/api/profile";
 import { JobSearch } from "./JobSearch";
@@ -86,7 +89,8 @@ export const ProfileUpload = () => {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="resume-file" className="font-semibold">
-              또는 파일 (PDF · DOCX, 5MB 이하)
+              또는 파일 ({RESUME_FILE_TYPES_LABEL}, {RESUME_FILE_MAX_SIZE_MB}MB
+              이하)
             </Label>
             <div className="flex gap-2">
               <Input
@@ -132,7 +136,7 @@ export const ProfileUpload = () => {
             <CircleAlert aria-hidden />
             <AlertTitle>프로필 만들기 실패</AlertTitle>
             <AlertDescription>
-              {error.message}
+              {apiErrorMessage(error, PROFILE_ERRORS)}
               <Button
                 type="button"
                 variant="outline"

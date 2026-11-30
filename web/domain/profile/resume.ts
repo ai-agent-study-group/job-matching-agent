@@ -1,6 +1,8 @@
 import {
   RESUME_FILE_EXTENSIONS,
   RESUME_FILE_MAX_SIZE,
+  RESUME_FILE_MAX_SIZE_MB,
+  RESUME_FILE_TYPES_LABEL,
   RESUME_MAX_LENGTH,
   RESUME_MIN_LENGTH,
 } from "@/constants/profile";
@@ -30,9 +32,9 @@ export const resumeTextError = (text: string): string | null => {
 export const resumeFileError = (file: File): string | null => {
   const name = file.name.toLowerCase();
   if (!RESUME_FILE_EXTENSIONS.some((ext) => name.endsWith(ext)))
-    return "PDF · DOCX 파일만 올릴 수 있습니다.";
+    return `${RESUME_FILE_TYPES_LABEL} 파일만 올릴 수 있습니다.`;
   if (file.size === 0) return "빈 파일입니다.";
   if (file.size > RESUME_FILE_MAX_SIZE)
-    return "파일은 5MB 이하만 올릴 수 있습니다.";
+    return `파일은 ${RESUME_FILE_MAX_SIZE_MB}MB 이하만 올릴 수 있습니다.`;
   return null;
 };

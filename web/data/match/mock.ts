@@ -1,35 +1,6 @@
-import type { components } from "@/lib/api-types/api.generated";
+import type { Match } from "@/lib/api-types/schemas";
 
-type JobPosting = components["schemas"]["JobPosting"];
-
-// ponytail: #81 도메인 초안을 손으로 옮긴 타입. #81 merge 뒤 api.generated의 MatchResult로 바꿈
-export type Check = {
-  target: string;
-  kind:
-    | "requirement"
-    | "nice_to_have"
-    | "responsibility"
-    | "skill"
-    | "qualification"
-    | "condition";
-  verdict: "met" | "partial" | "unmet" | "unknown";
-  evidence: string | null;
-};
-
-export type MatchResult = {
-  source: string;
-  posting_id: string;
-  checks: Check[];
-  /** 0~1. BE가 checks로 계산 */
-  score: number;
-};
-
-/** 결과 화면 한 줄: 공고 요약 + 매칭 결과 */
-export type Match = {
-  posting: Pick<JobPosting, "source" | "id" | "company" | "title" | "location">;
-  result: MatchResult;
-};
-
+// ponytail: 목 데이터. #70 매칭 API merge 뒤 lib/api/match.ts의 fetch로 바꾸고 이 파일을 지움
 const MOCK: Match[] = [
   {
     posting: {
@@ -163,7 +134,6 @@ const MOCK: Match[] = [
 /** 목 데이터를 쓰는 동안 true. 화면이 MockAlert를 띄움. fetch로 바꿀 때 지움 */
 export const IS_MOCK = true;
 
-// ponytail: 목 데이터. #70 매칭 API merge 뒤 fetch로 바꿈 (호출부는 그대로)
 /**
  * 매칭 결과 전체를 적합도 높은 순으로 가져옵니다. 지금은 목 데이터입니다.
  * @returns {Promise<Match[]>} 매칭 결과 목록
