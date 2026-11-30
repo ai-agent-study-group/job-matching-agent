@@ -28,6 +28,12 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * 헤더 · 푸터 · Provider로 모든 페이지를 감쌉니다.
+ * @param {object} props - 레이아웃 props
+ * @param {React.ReactNode} props.children - 페이지 내용
+ * @returns {JSX.Element} 루트 레이아웃
+ */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

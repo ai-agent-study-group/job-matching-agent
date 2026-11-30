@@ -3,6 +3,10 @@ import { BriefcaseBusiness, FileSearch, House, UserRound } from "lucide-react";
 import { SITE_NAME } from "@/constants/site";
 import { NavLink } from "./NavLink";
 
+/**
+ * 로고와 주 메뉴가 있는 상단 헤더를 보여 줍니다.
+ * @returns {JSX.Element} 사이트 헤더
+ */
 export const SiteHeader = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card">

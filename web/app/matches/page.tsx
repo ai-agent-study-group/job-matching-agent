@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
@@ -6,8 +7,17 @@ import { countMet, formatScore } from "@/domain/match/labels";
 import { IS_MOCK, getMatches } from "@/lib/api/match";
 import { cn } from "@/utils/style";
 
-export const metadata = { title: "매칭 결과" };
+// 개인 매칭 결과라 색인에서 뺌 (TECH.md SEO)
+export const metadata: Metadata = {
+  title: "매칭 결과",
+  description: "이력서와 채용공고를 비교한 적합도와 요건별 판정을 봅니다.",
+  robots: { index: false },
+};
 
+/**
+ * 매칭 결과 목록을 적합도 순으로 렌더합니다.
+ * @returns {Promise<JSX.Element>} 매칭 결과 페이지
+ */
 export default async function MatchesPage() {
   const matches = await getMatches();
 

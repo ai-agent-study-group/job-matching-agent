@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "lucide-react";
@@ -15,12 +16,34 @@ import { cn } from "@/utils/style";
 
 type Params = Promise<{ source: string; id: string }>;
 
-export const generateMetadata = async ({ params }: { params: Params }) => {
+/**
+ * 공고 제목으로 상세 페이지 metadata를 만듭니다. 개인 매칭 결과라 색인에서 뺍니다.
+ * @param {object} props - 라우트 props
+ * @param {Params} props.params - 공고 출처 · id
+ * @returns {Promise<Metadata>} 페이지 metadata
+ */
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> => {
   const { source, id } = await params;
   const match = await getMatch(source, decodeURIComponent(id));
-  return { title: match ? match.posting.title : "매칭 결과" };
+  return {
+    title: match ? match.posting.title : "매칭 결과",
+    description: match
+      ? `${match.posting.company} · ${match.posting.title} 공고의 요건별 판정과 근거`
+      : undefined,
+    robots: { index: false },
+  };
 };
 
+/**
+ * 공고 하나의 매칭 결과(요건별 판정 · 근거)를 렌더합니다. 없으면 404를 냅니다.
+ * @param {object} props - 라우트 props
+ * @param {Params} props.params - 공고 출처 · id
+ * @returns {Promise<JSX.Element>} 공고 상세 페이지
+ */
 export default async function MatchDetailPage({ params }: { params: Params }) {
   const { source, id } = await params;
   const match = await getMatch(source, decodeURIComponent(id));

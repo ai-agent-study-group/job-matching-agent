@@ -164,8 +164,18 @@ const MOCK: Match[] = [
 export const IS_MOCK = true;
 
 // ponytail: 목 데이터. #70 매칭 API merge 뒤 fetch로 바꿈 (호출부는 그대로)
+/**
+ * 매칭 결과 전체를 적합도 높은 순으로 가져옵니다. 지금은 목 데이터입니다.
+ * @returns {Promise<Match[]>} 매칭 결과 목록
+ */
 export const getMatches = async (): Promise<Match[]> =>
   [...MOCK].sort((a, b) => b.result.score - a.result.score);
 
+/**
+ * 공고 하나의 매칭 결과를 가져옵니다. 지금은 목 데이터입니다.
+ * @param {string} source - 공고 출처
+ * @param {string} id - 공고 id
+ * @returns {Promise<Match | null>} 매칭 결과, 없으면 null
+ */
 export const getMatch = async (source: string, id: string) =>
   MOCK.find((m) => m.posting.source === source && m.posting.id === id) ?? null;

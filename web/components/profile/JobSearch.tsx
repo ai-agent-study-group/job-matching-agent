@@ -10,6 +10,12 @@ import type { Profile } from "@/domain/profile/labels";
 import { postSearch } from "@/lib/api/search";
 import { Loading } from "./Loading";
 
+/**
+ * 프로필로 공고를 찾아 목록을 보여 줍니다. `POST /api/search`를 부릅니다.
+ * @param {object} props - 컴포넌트 props
+ * @param {Profile} props.profile - 검색에 보낼 프로필
+ * @returns {JSX.Element} 추천 공고 카드
+ */
 export const JobSearch = ({ profile }: { profile: Profile }) => {
   const { mutate, data, error, isPending } = useMutation({
     mutationFn: postSearch,
@@ -38,8 +44,18 @@ export const JobSearch = ({ profile }: { profile: Profile }) => {
       {error && (
         <Alert variant="destructive" className="mt-4">
           <CircleAlert aria-hidden />
-          <AlertTitle>요청 실패</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
+          <AlertTitle>공고 찾기 실패</AlertTitle>
+          <AlertDescription>
+            {error.message}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => mutate(profile)}
+              className="mt-2 rounded-full"
+            >
+              다시 시도
+            </Button>
+          </AlertDescription>
         </Alert>
       )}
       {data?.length === 0 && (

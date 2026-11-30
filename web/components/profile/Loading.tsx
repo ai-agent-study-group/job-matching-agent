@@ -1,6 +1,11 @@
 import { Spinner } from "@/components/ui/spinner";
 
-/** LLM을 기다리는 동안 띄우는 큰 스피너. 응답이 수십 초 걸릴 수 있어 안내를 같이 보여 줌 */
+/**
+ * LLM을 기다리는 동안 큰 스피너와 안내를 보여 줍니다. 응답이 수십 초 걸릴 수 있어 안내를 같이 띄웁니다.
+ * @param {object} props - 컴포넌트 props
+ * @param {string} props.title - 지금 하는 일
+ * @returns {JSX.Element} 로딩 표시
+ */
 export const Loading = ({ title }: { title: string }) => (
   <div
     role="status"

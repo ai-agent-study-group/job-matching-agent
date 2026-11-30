@@ -10,10 +10,16 @@ const MESSAGES: Record<number, string> = {
   504: "AI 응답이 너무 늦습니다. 잠시 뒤 다시 시도해 주세요.",
 };
 
-/** 응답이 실패면 상태 코드에 맞는 한국어 문구로 throw */
+/**
+ * 응답이 실패면 상태 코드에 맞는 한국어 문구로 에러를 던집니다.
+ * @param {Response} res - fetch 응답
+ * @returns {Promise<void>} 성공이면 그대로 끝남
+ * @throws {Error} 응답이 실패일 때 화면에 띄울 문구
+ */
 export const throwIfFailed = async (res: Response) => {
   if (res.ok) return;
+  // 코드를 같이 보여 줘야 BE 로그 · Swagger와 맞춰 보기 쉬움
   throw new Error(
-    MESSAGES[res.status] ?? `요청에 실패했습니다 (${res.status}).`,
+    `${MESSAGES[res.status] ?? "요청에 실패했습니다."} (오류 코드 ${res.status})`,
   );
 };

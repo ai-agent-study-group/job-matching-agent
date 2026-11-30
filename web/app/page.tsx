@@ -2,6 +2,10 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/**
+ * 서비스 소개와 이력서 올리기 링크가 있는 홈을 렌더합니다.
+ * @returns {JSX.Element} 홈 페이지
+ */
 export default function HomePage() {
   return (
     <main id="main" className="page-shell py-12 sm:py-20">

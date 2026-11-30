@@ -11,10 +11,21 @@ import {
   type Profile,
 } from "@/domain/profile/labels";
 
+/**
+ * 섹션에 항목이 없을 때 안내 문구를 보여 줍니다.
+ * @returns {JSX.Element} 빈 항목 안내
+ */
 const Empty = () => (
   <p className="text-sm text-muted-foreground">이력서에 없음</p>
 );
 
+/**
+ * 제목이 있는 프로필 카드 하나를 보여 줍니다.
+ * @param {object} props - 컴포넌트 props
+ * @param {string} props.title - 카드 제목
+ * @param {React.ReactNode} props.children - 카드 내용
+ * @returns {JSX.Element} 프로필 카드
+ */
 const Section = ({
   title,
   children,
@@ -28,13 +39,19 @@ const Section = ({
   </section>
 );
 
+/**
+ * 이력서에서 뽑은 프로필(요약 · 경력 · 학력 · 기술)을 보여 줍니다.
+ * @param {object} props - 컴포넌트 props
+ * @param {Profile} props.profile - `POST /api/profile` 응답
+ * @returns {JSX.Element} 프로필 화면
+ */
 export const ProfileView = ({ profile }: { profile: Profile }) => (
   <div className="grid gap-3">
     {/* 상단 카드: 커버 · 아바타 · 헤드라인. 이름 · 연락처는 일부러 받지 않음 */}
     <section className="soft-card overflow-hidden">
-      <div className="h-24 bg-linear-to-r from-sky-200 via-blue-200 to-indigo-200" />
+      <div className="h-24 bg-brand-subtle" />
       <div className="px-6 pb-6">
-        <span className="-mt-12 flex size-24 items-center justify-center rounded-full border-4 border-card bg-slate-200 text-slate-500">
+        <span className="-mt-12 flex size-24 items-center justify-center rounded-full border-4 border-card bg-muted text-muted-foreground">
           <UserRound className="size-12" aria-hidden />
         </span>
         <p className="mt-3 text-2xl font-semibold">
@@ -87,7 +104,7 @@ export const ProfileView = ({ profile }: { profile: Profile }) => (
           <li key={i} className="flex gap-3 py-4 first:pt-0 last:pb-0">
             <span
               aria-hidden
-              className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border bg-slate-100 text-slate-500"
+              className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground"
             >
               <GraduationCap className="size-5" />
             </span>

@@ -6,6 +6,7 @@ import { CircleAlert, FileText, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -19,6 +20,10 @@ import { JobSearch } from "./JobSearch";
 import { Loading } from "./Loading";
 import { ProfileView } from "./ProfileView";
 
+/**
+ * 이력서 글 · 파일을 받아 프로필을 만들고, 만든 프로필과 공고 찾기를 보여 줍니다. `POST /api/profile`을 부릅니다.
+ * @returns {JSX.Element} 이력서 입력과 프로필 화면
+ */
 export const ProfileUpload = () => {
   const [text, setText] = useState(SAMPLE_RESUME);
   const [file, setFile] = useState<File | null>(null);
@@ -49,9 +54,9 @@ export const ProfileUpload = () => {
         >
           <h2 className="text-base font-semibold">이력서 입력</h2>
           <div className="grid gap-1.5">
-            <label htmlFor="resume-text" className="text-sm font-medium">
+            <Label htmlFor="resume-text" className="font-semibold">
               이력서 글
-            </label>
+            </Label>
             <p className="text-xs text-muted-foreground">
               예시 이력서가 들어 있습니다. 지우고 내 이력서를 붙여 넣으세요.
             </p>
@@ -80,9 +85,9 @@ export const ProfileUpload = () => {
             </div>
           </div>
           <div className="grid gap-1.5">
-            <label htmlFor="resume-file" className="text-sm font-medium">
+            <Label htmlFor="resume-file" className="font-semibold">
               또는 파일 (PDF · DOCX, 5MB 이하)
-            </label>
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="resume-file"
@@ -125,8 +130,20 @@ export const ProfileUpload = () => {
         {error && (
           <Alert variant="destructive" className="mt-4">
             <CircleAlert aria-hidden />
-            <AlertTitle>요청 실패</AlertTitle>
-            <AlertDescription>{error.message}</AlertDescription>
+            <AlertTitle>프로필 만들기 실패</AlertTitle>
+            <AlertDescription>
+              {error.message}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => mutate(resume)}
+                disabled={!!textError || !!fileError}
+                className="mt-2 rounded-full"
+              >
+                다시 시도
+              </Button>
+            </AlertDescription>
           </Alert>
         )}
       </aside>
