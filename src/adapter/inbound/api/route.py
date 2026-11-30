@@ -5,13 +5,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Request
 from pydantic_ai.exceptions import AgentRunError
 
-from adapter.inbound.agent.search import extract_jobs
+from adapter.inbound.agent.search import extract_jobs, search_message
 from adapter.inbound.api.document_parser import document_to_text
 from adapter.inbound.api.dto import ProfileRequestDTO
 from adapter.inbound.api.error import agent_error, agent_errors, auth_errors, resume_file_errors
 from adapter.inbound.auth import current_user
 from domain.job import JobPosting
 from domain.profile import Profile
+from domain.search import JobSearch
 
 # operationId를 함수 이름으로 씀. FE TS 타입의 이름이 search_api_search_post 대신 search가 됨
 router = APIRouter(generate_unique_id_function=lambda route: route.name)
@@ -51,20 +52,21 @@ async def profile(body: Annotated[ProfileRequestDTO, File()], request: Request) 
 @router.post(
     "/api/search",
     tags=["search"],
-    summary="Search job postings for a profile",
+    summary="Search job postings for a profile and conditions",
     dependencies=[Depends(current_user)],
     responses={
         **auth_errors(),
         **agent_errors("Job search failed"),
     },
 )
-async def search(body: Profile, request: Request) -> list[JobPosting]:
-    """Search the job sources through the MCP tools for postings that match the profile.
+async def search(body: JobSearch, request: Request) -> list[JobPosting]:
+    """Search the job sources through the MCP tools for postings that match the search.
 
-    Pass the profile returned by /api/profile. Unknown fields are rejected with 422.
+    Pass the profile returned by /api/profile, as edited by the user, and the conditions
+    the user chose. At least one job title is required. Unknown fields are rejected with 422.
     """
     try:
-        result = await request.app.state.search_agent.run(body.model_dump_json())
+        result = await request.app.state.search_agent.run(search_message(body))
     except AgentRunError as e:
         raise agent_error(e, "Job search failed") from e
     return extract_jobs(result)

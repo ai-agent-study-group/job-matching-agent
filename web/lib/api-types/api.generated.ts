@@ -54,10 +54,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Search job postings for a profile
-         * @description Search the job sources through the MCP tools for postings that match the profile.
+         * Search job postings for a profile and conditions
+         * @description Search the job sources through the MCP tools for postings that match the search.
          *
-         *     Pass the profile returned by /api/profile. Unknown fields are rejected with 422.
+         *     Pass the profile returned by /api/profile, as edited by the user, and the conditions
+         *     the user chose. At least one job title is required. Unknown fields are rejected with 422.
          */
         post: operations["search"];
         delete?: never;
@@ -70,6 +71,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Conditions
+         * @description Conditions the user chose. They cannot be known from a resume.
+         */
+        Conditions: {
+            /**
+             * Locations
+             * @description Cities or regions to work in, e.g. Berlin.
+             */
+            locations?: string[];
+            /**
+             * Employment Types
+             * @description Empty means any employment type.
+             */
+            employment_types?: ("full_time" | "part_time" | "internship" | "apprenticeship" | "contract")[];
+            /**
+             * Work Modes
+             * @description Empty means any work mode.
+             */
+            work_modes?: ("remote" | "hybrid" | "onsite")[];
+        };
         /** Education */
         Education: {
             /**
@@ -174,6 +196,15 @@ export interface components {
              */
             description: string | null;
         };
+        /**
+         * JobSearch
+         * @description The profile as edited by the user, and the conditions the user chose.
+         */
+        JobSearch: {
+            /** @description The profile returned by /api/profile, as edited by the user. At least one job title is required. */
+            profile: components["schemas"]["Profile-Input"];
+            conditions: components["schemas"]["Conditions"];
+        };
         /** Language */
         Language: {
             /**
@@ -190,10 +221,10 @@ export interface components {
         /** Profile */
         "Profile-Input": {
             /**
-             * Seniority
-             * @description Career level. null if unclear.
+             * Job Titles
+             * @description Job titles to search for, based on the roles and skills in the resume.
              */
-            seniority?: ("intern" | "junior" | "mid" | "senior" | "lead") | null;
+            job_titles?: string[];
             /**
              * Languages
              * @description Only languages explicitly stated.
@@ -212,10 +243,10 @@ export interface components {
         /** Profile */
         "Profile-Output": {
             /**
-             * Seniority
-             * @description Career level. null if unclear.
+             * Job Titles
+             * @description Job titles to search for, based on the roles and skills in the resume.
              */
-            seniority: ("intern" | "junior" | "mid" | "senior" | "lead") | null;
+            job_titles: string[];
             /**
              * Languages
              * @description Only languages explicitly stated.
@@ -406,7 +437,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Profile-Input"];
+                "application/json": components["schemas"]["JobSearch"];
             };
         };
         responses: {

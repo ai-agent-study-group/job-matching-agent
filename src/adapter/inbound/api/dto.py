@@ -3,7 +3,7 @@
 from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
-from domain.criteria import NonBlank
+from domain.profile import NonBlank
 
 
 class ProfileRequestDTO(BaseModel):

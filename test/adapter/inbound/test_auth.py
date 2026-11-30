@@ -24,6 +24,8 @@ BASE_URL = "https://jma.example.com"
 CLIENT_ID = "client_123"
 WORKOS_ISSUER = f"https://api.workos.com/user_management/{CLIENT_ID}"
 KEY_PAIR = RSAKeyPair.generate()
+# 형식이 맞는 /api/search 본문. 401이 본문 검사(422)보다 먼저 나는지 보려고 정상 본문을 씀
+SEARCH = {"profile": {"job_titles": ["Data Analyst"]}, "conditions": {}}
 
 
 def request(method: str, path: str, **kwargs) -> httpx2.Response:
@@ -120,7 +122,7 @@ def test_workos_client_id_creates_jwt_verifier(monkeypatch):
     ("path", "kwargs"),
     [
         pytest.param("/api/profile", {"data": {"resume": "Data Analyst"}}, id="profile"),
-        pytest.param("/api/search", {"json": {"experiences": []}}, id="search"),
+        pytest.param("/api/search", {"json": SEARCH}, id="search"),
     ],
 )
 def test_api_without_token_is_401(path, kwargs):
@@ -156,7 +158,7 @@ def test_api_without_token_is_401(path, kwargs):
     ("path", "kwargs"),
     [
         pytest.param("/api/profile", {"data": {"resume": "Data Analyst"}}, id="profile"),
-        pytest.param("/api/search", {"json": {"experiences": []}}, id="search"),
+        pytest.param("/api/search", {"json": SEARCH}, id="search"),
     ],
 )
 def test_api_with_invalid_token_is_401(path, kwargs, token):

@@ -1,15 +1,29 @@
-"""Profile (이력서에서 뽑은 경력 · 학력 · 기술)."""
+"""Profile (이력서에서 뽑은 직무명 · 언어 · 경력 · 학력 · 기술)."""
 
 import re
 from datetime import date
-from typing import Any
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    computed_field,
+    model_validator,
+)
 
-from domain.criteria import NonBlank, Qualifications
+LanguageLevel = Literal["basic", "good", "fluent", "native"]
+# 앞뒤 공백을 떼고 빈 문자열을 막음. 예: "  SQL " → "SQL", "  " → 오류
+NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 # 응답에만 있는 계산 필드 이름
 COMPUTED = ("skills", "months_of_experience")
+
+
+class Language(BaseModel):
+    code: NonBlank = Field(description='ISO 639-1 code, e.g. "de", "en".')
+    level: LanguageLevel | None = Field(None, description="null if no level is stated.")
 
 
 class Highlight(BaseModel):
@@ -56,11 +70,19 @@ def _month(value: str | None, default_month: int) -> int | None:
     return year * 12 + month
 
 
-class Profile(Qualifications):
+class Profile(BaseModel):
     # 응답 스키마에서 기본값 있는 필드도 필수로 적음 (FE TS 타입에 `?`가 안 붙게)
     # 모르는 키는 오류로 막음 (예: `experience` 오타, 예전 `{"resume_text": ...}` 형식)
     model_config = ConfigDict(json_schema_serialization_defaults_required=True, extra="forbid")
 
+    # 검색할 직무명. agent가 제안하고 사용자가 화면에서 고침 (#79)
+    job_titles: list[NonBlank] = Field(
+        default_factory=list,
+        description="Job titles to search for, based on the roles and skills in the resume.",
+    )
+    languages: list[Language] = Field(
+        default_factory=list, description="Only languages explicitly stated."
+    )
     experiences: list[Experience] = Field(default_factory=list)
     educations: list[Education] = Field(default_factory=list)
     other_skills: list[NonBlank] = Field(

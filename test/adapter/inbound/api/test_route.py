@@ -1,3 +1,4 @@
+import json
 from io import BytesIO
 from types import SimpleNamespace
 
@@ -46,7 +47,9 @@ POSTING = JobPosting(
     location="Berlin",
 )
 PROFILE = Profile(
-    seniority="mid",
+    job_titles=["Data Analyst"],
+    languages=[{"code": "de", "level": "fluent"}],
+    educations=[{"degree": "M.Sc.", "subject": "Statistics"}],
     experiences=[
         {
             "title": "Data Analyst",
@@ -56,6 +59,10 @@ PROFILE = Profile(
         }
     ],
 )
+SEARCH = {
+    "profile": PROFILE.model_dump(),
+    "conditions": {"locations": ["Berlin"], "employment_types": ["full_time"]},
+}
 # 줄바꿈과 따옴표가 섞인 이력서. 폼으로 보내도 agent에는 원문 그대로 가야 함
 RESUME = 'Data Analyst\n3 years of "Python" and SQL\nBerlin'
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -250,10 +257,40 @@ def test_search_returns_postings_from_search_jobs(monkeypatch):
         raising=False,
     )
 
-    response = TestClient(app).post("/api/search", json=PROFILE.model_dump())
+    response = TestClient(app).post("/api/search", json=SEARCH)
 
     assert response.status_code == 200
     assert response.json() == [POSTING.model_dump()]
+
+
+class RecordingAgent:
+    """run()에 들어온 메시지를 남기고 빈 결과를 돌려주는 agent."""
+
+    async def run(self, prompt: str):
+        self.prompt = prompt
+        return SimpleNamespace(all_messages=list)
+
+
+def test_search_agent_gets_only_the_values_the_search_uses(monkeypatch):
+    """검색 agent에는 직무명 · 언어 · 경력(직책 · 기간) · 조건만 감.
+
+    목적: 학력 · 기술 · 경력 문장은 검색에 안 쓰여서 넘기면 입력만 길어짐.
+    """
+    agent = RecordingAgent()
+    monkeypatch.setattr(app.state, "search_agent", agent, raising=False)
+
+    TestClient(app).post("/api/search", json=SEARCH)
+
+    assert json.loads(agent.prompt) == {
+        "job_titles": ["Data Analyst"],
+        "languages": [{"code": "de", "level": "fluent"}],
+        "experiences": [{"title": "Data Analyst", "start": "2020-01", "end": "2022-12"}],
+        "conditions": {
+            "locations": ["Berlin"],
+            "employment_types": ["full_time"],
+            "work_modes": [],
+        },
+    }
 
 
 @pytest.mark.parametrize(
@@ -266,25 +303,33 @@ def test_search_returns_postings_from_search_jobs(monkeypatch):
 def test_search_agent_failure_maps_to_status(monkeypatch, error, status_code):
     monkeypatch.setattr(app.state, "search_agent", FailingAgent(error), raising=False)
 
-    response = TestClient(app).post("/api/search", json=PROFILE.model_dump())
+    response = TestClient(app).post("/api/search", json=SEARCH)
 
     assert response.status_code == status_code
     reason = AGENT_ERROR_REASONS[status_code]
     assert response.json() == {"detail": f"Job search failed. {reason}"}
 
 
+NO_TITLES = PROFILE.model_dump() | {"job_titles": []}
+
+
 @pytest.mark.parametrize(
     "body",
     [
-        # 모르는 키가 있는 경우 (예전 /api/search 형식, experiences 오타)
-        {"resume_text": "Data Analyst in Berlin"},
-        {"experience": []},
+        # 예전 /api/search 형식 (Profile만 보냄)
+        PROFILE.model_dump(),
+        # 직무명이 없거나 조건이 없는 경우
+        {"profile": NO_TITLES, "conditions": {}},
+        {"profile": PROFILE.model_dump()},
+        # 모르는 키가 있는 경우 (바깥, 조건 안, 프로필 안)
+        SEARCH | {"locations": ["Berlin"]},
+        {"profile": PROFILE.model_dump(), "conditions": {"location": ["Berlin"]}},
+        {"profile": PROFILE.model_dump() | {"seniority": "mid"}, "conditions": {}},
         # 값이 형식에 안 맞는 경우
-        {"seniority": "expert"},
-        {"experiences": [{"title": "  "}]},
+        {"profile": PROFILE.model_dump(), "conditions": {"work_modes": ["office"]}},
     ],
 )
-def test_search_rejects_invalid_profile(monkeypatch, body):
+def test_search_rejects_invalid_body(monkeypatch, body):
     # 422로 막혀서 검색 agent까지 가지 않아야 함
     error = AssertionError("search agent must not run")
     monkeypatch.setattr(app.state, "search_agent", FailingAgent(error), raising=False)

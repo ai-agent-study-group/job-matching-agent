@@ -114,4 +114,4 @@ def test_response_can_be_sent_back_as_input():
 
 def test_unknown_key_is_rejected():
     with pytest.raises(ValidationError):
-        Profile.model_validate({"job_titles": ["Data Analyst"]})
+        Profile.model_validate({"locations": ["Berlin"]})
