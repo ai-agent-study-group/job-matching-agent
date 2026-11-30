@@ -1,11 +1,3 @@
-const SENIORITY: Record<string, string> = {
-  intern: "인턴",
-  junior: "주니어",
-  mid: "미드",
-  senior: "시니어",
-  lead: "리드",
-};
-
 const LANGUAGE_LEVEL: Record<string, string> = {
   basic: "기초",
   good: "능숙",
@@ -24,16 +16,6 @@ const LANGUAGE: Record<string, string> = {
   ja: "일본어",
   zh: "중국어",
 };
-
-/**
- * 경력 수준 코드를 화면 이름으로 바꿉니다. 표에 없으면 코드 그대로, 없으면 "알 수 없음".
- * @param {string | null} code - 경력 수준 코드
- * @returns {string} 화면 이름
- * @example
- * seniorityLabel("senior"); // "시니어"
- */
-export const seniorityLabel = (code: string | null) =>
-  code ? (SENIORITY[code] ?? code) : "알 수 없음";
 
 /**
  * ISO 639-1 언어 코드를 화면 이름으로 바꿉니다. 표에 없으면 코드 그대로.

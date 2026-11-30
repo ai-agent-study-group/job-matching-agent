@@ -7,7 +7,6 @@ import {
   formatPeriod,
   languageLabel,
   languageLevelLabel,
-  seniorityLabel,
 } from "@/domain/profile/labels";
 import type { Profile } from "@/lib/api-types/schemas";
 
@@ -61,7 +60,7 @@ export const ProfileView = ({ profile }: { profile: Profile }) => {
             <UserRound className="size-12" aria-hidden />
           </span>
           <p className="mt-3 text-2xl font-semibold">
-            {seniorityLabel(profile.seniority)}
+            {profile.job_titles.join(" · ") || "직무명 없음"}
           </p>
           <p className="mt-1 text-muted-foreground">
             경력 {formatMonths(profile.months_of_experience)}

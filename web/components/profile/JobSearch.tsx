@@ -21,6 +21,10 @@ export const JobSearch = ({ profile }: { profile: Profile }) => {
   const { mutate, data, error, isPending } = useMutation({
     mutationFn: postSearch,
   });
+  // job_titles가 비면 BE가 422를 냄 (#79) → 보내지 않음
+  const canSearch = profile.job_titles.length > 0;
+  // ponytail: 조건 고르기 화면(#97) 전이라 조건은 비워 보냄 (빈 목록 = 모든 고용 형태 · 근무 방식)
+  const search = () => mutate({ profile, conditions: {} });
 
   return (
     <section className="soft-card p-6">
@@ -28,12 +32,14 @@ export const JobSearch = ({ profile }: { profile: Profile }) => {
         <div>
           <h2 className="text-xl font-semibold">추천 공고</h2>
           <p className="text-sm text-muted-foreground">
-            이 프로필로 채용공고를 찾습니다.
+            {canSearch
+              ? `${profile.job_titles.join(" · ")} 공고를 찾습니다.`
+              : "이력서에서 직무명을 찾지 못해 검색할 수 없습니다. 직무가 드러나게 이력서를 고쳐 다시 만들어 주세요."}
           </p>
         </div>
         <Button
-          onClick={() => mutate(profile)}
-          disabled={isPending}
+          onClick={search}
+          disabled={!canSearch || isPending}
           className="rounded-full"
         >
           {isPending ? <Spinner /> : <Search aria-hidden />}
@@ -51,7 +57,7 @@ export const JobSearch = ({ profile }: { profile: Profile }) => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => mutate(profile)}
+              onClick={search}
               className="mt-2 rounded-full"
             >
               다시 시도

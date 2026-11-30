@@ -25,7 +25,7 @@ export const PROFILE_ERRORS: Messages = {
 
 /** POST /api/search 전용 문구 */
 export const SEARCH_ERRORS: Messages = {
-  422: "보낸 프로필을 서버가 읽지 못했습니다. 프로필을 다시 만들어 주세요.",
+  422: "검색 조건을 서버가 읽지 못했습니다. 프로필을 다시 만들어 주세요.",
 };
 
 /**
