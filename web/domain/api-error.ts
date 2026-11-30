@@ -8,7 +8,7 @@ type Messages = Partial<Record<number, string>>;
 
 // 모든 API 공통. BE detail은 영어라 상태 코드로 한국어 문구를 고름 (BE: src/adapter/inbound/api/error.py)
 const COMMON: Messages = {
-  401: "로그인이 필요합니다. 로그인 기능은 아직 준비 중입니다.",
+  401: "로그인이 필요합니다. 로그인 화면으로 이동합니다.",
   500: "서버에서 오류가 났습니다. 백엔드가 켜져 있는지 확인하고 다시 시도해 주세요.",
   502: "AI 처리 중 오류가 났습니다. 다시 시도해 주세요.",
   503: "AI 요청이 많아 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
