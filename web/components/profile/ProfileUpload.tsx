@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { CircleAlert, FileText } from "lucide-react";
+import { CircleAlert, FileText, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { RESUME_MAX_LENGTH, SAMPLE_RESUME } from "@/constants/profile";
-import { resumeTextError } from "@/domain/profile/resume";
+import {
+  RESUME_FILE_EXTENSIONS,
+  RESUME_MAX_LENGTH,
+  SAMPLE_RESUME,
+} from "@/constants/profile";
+import { resumeFileError, resumeTextError } from "@/domain/profile/resume";
 import { postProfile } from "@/lib/api/profile";
 import { JobSearch } from "./JobSearch";
 import { Loading } from "./Loading";
@@ -19,13 +22,19 @@ import { ProfileView } from "./ProfileView";
 export const ProfileUpload = () => {
   const [text, setText] = useState(SAMPLE_RESUME);
   const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const { mutate, data, error, isPending, submittedAt } = useMutation({
     mutationFn: postProfile,
   });
 
   const resume = file ?? text.trim();
-  // 보낼 가치가 없는 글은 LLM을 부르기 전에 막음. 파일은 BE가 검사
+  // 보낼 가치가 없는 글 · BE가 막을 파일은 요청 전에 막음
   const textError = file ? null : resumeTextError(text);
+  const fileError = file ? resumeFileError(file) : null;
+  const clearFile = () => {
+    setFile(null);
+    if (fileInput.current) fileInput.current.value = "";
+  };
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -35,7 +44,7 @@ export const ProfileUpload = () => {
           className="grid gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!textError) mutate(resume);
+            if (!textError && !fileError) mutate(resume);
           }}
         >
           <h2 className="text-base font-semibold">이력서 입력</h2>
@@ -71,25 +80,42 @@ export const ProfileUpload = () => {
             </div>
           </div>
           <div className="grid gap-1.5">
-            <label
-              htmlFor="resume-file"
-              className="flex items-center gap-2 text-sm font-medium"
-            >
-              또는 파일 (PDF · DOCX)
-              <Badge variant="secondary">준비 중</Badge>
+            <label htmlFor="resume-file" className="text-sm font-medium">
+              또는 파일 (PDF · DOCX, 5MB 이하)
             </label>
-            <Input
-              id="resume-file"
-              type="file"
-              accept=".pdf,.docx"
-              // ponytail: BE가 파일을 아직 415로 막음. #44에서 route에 파서를 붙이면 disabled를 지움
-              disabled
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
+            <div className="flex gap-2">
+              <Input
+                id="resume-file"
+                ref={fileInput}
+                type="file"
+                accept={RESUME_FILE_EXTENSIONS.join(",")}
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                aria-invalid={!!fileError}
+                aria-describedby="resume-file-status"
+              />
+              {file && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={clearFile}
+                  aria-label="파일 지우기"
+                >
+                  <X aria-hidden />
+                </Button>
+              )}
+            </div>
+            <p
+              id="resume-file-status"
+              className="text-xs text-destructive"
+              aria-live="polite"
+            >
+              {fileError}
+            </p>
           </div>
           <Button
             type="submit"
-            disabled={!!textError || isPending}
+            disabled={!!textError || !!fileError || isPending}
             className="rounded-full"
           >
             {isPending && <Spinner />}

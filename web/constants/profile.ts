@@ -22,3 +22,7 @@ Java, Spring Boot, Kafka, MySQL, Docker, Kubernetes, AWS
 /** 이력서 글 길이 범위(앞뒤 공백 뺀 글자 수). 짧으면 LLM이 뽑을 게 없고, 길면 비용 · 시간만 늚. A4 10장 ≈ 2만 자 */
 export const RESUME_MIN_LENGTH = 50;
 export const RESUME_MAX_LENGTH = 20_000;
+
+/** 이력서 파일 조건. BE와 같음 (src/adapter/inbound/api/document_parser.py) */
+export const RESUME_FILE_EXTENSIONS = [".pdf", ".docx"];
+export const RESUME_FILE_MAX_SIZE = 5 * 1024 * 1024;

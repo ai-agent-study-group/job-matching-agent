@@ -32,7 +32,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    // 브라우저 확장(LanguageTool 등)이 html에 속성을 붙여 생기는 hydration 경고를 끔
+    <html lang="ko" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
         <a
           href="#main"
