@@ -161,14 +161,14 @@
         "tags": [
           "search"
         ],
-        "summary": "Search job postings for a profile",
-        "description": "Search the job sources through the MCP tools for postings that match the profile.\n\nPass the profile returned by /api/profile. Unknown fields are rejected with 422.",
+        "summary": "Search job postings for a profile and conditions",
+        "description": "Search the job sources through the MCP tools for postings that match the search.\n\nPass the profile returned by /api/profile, as edited by the user, and the conditions\nthe user chose. At least one job title is required. Unknown fields are rejected with 422.",
         "operationId": "search",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Profile-Input"
+                "$ref": "#/components/schemas/JobSearch"
               }
             }
           },
@@ -262,6 +262,51 @@
   },
   "components": {
     "schemas": {
+      "Conditions": {
+        "properties": {
+          "locations": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Locations",
+            "description": "Cities or regions to work in, e.g. Berlin."
+          },
+          "employment_types": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "full_time",
+                "part_time",
+                "internship",
+                "apprenticeship",
+                "contract"
+              ]
+            },
+            "type": "array",
+            "title": "Employment Types",
+            "description": "Empty means any employment type."
+          },
+          "work_modes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "remote",
+                "hybrid",
+                "onsite"
+              ]
+            },
+            "type": "array",
+            "title": "Work Modes",
+            "description": "Empty means any work mode."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Conditions",
+        "description": "Conditions the user chose. They cannot be known from a resume."
+      },
       "Education": {
         "properties": {
           "degree": {
@@ -473,6 +518,25 @@
         "title": "JobPosting",
         "description": "A job posting from a source, converted to our common format."
       },
+      "JobSearch": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile-Input",
+            "description": "The profile returned by /api/profile, as edited by the user. At least one job title is required."
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/Conditions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile",
+          "conditions"
+        ],
+        "title": "JobSearch",
+        "description": "The profile as edited by the user, and the conditions the user chose."
+      },
       "Language": {
         "properties": {
           "code": {
@@ -508,24 +572,14 @@
       },
       "Profile-Input": {
         "properties": {
-          "seniority": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "intern",
-                  "junior",
-                  "mid",
-                  "senior",
-                  "lead"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seniority",
-            "description": "Career level. null if unclear."
+          "job_titles": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Job Titles",
+            "description": "Job titles to search for, based on the roles and skills in the resume."
           },
           "languages": {
             "items": {
@@ -565,24 +619,14 @@
       },
       "Profile-Output": {
         "properties": {
-          "seniority": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "intern",
-                  "junior",
-                  "mid",
-                  "senior",
-                  "lead"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seniority",
-            "description": "Career level. null if unclear."
+          "job_titles": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Job Titles",
+            "description": "Job titles to search for, based on the roles and skills in the resume."
           },
           "languages": {
             "items": {
@@ -632,7 +676,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "seniority",
+          "job_titles",
           "languages",
           "experiences",
           "educations",

@@ -1,21 +1,26 @@
 """Search agent: find job postings using MCP tools."""
 
+import json
+
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.messages import ToolReturnPart
 
 from domain.job import JobPosting
+from domain.search import JobSearch
 
 SEARCH_PROMPT = """
 You are a job search agent.
-The user message is a candidate Profile in JSON.
+The user message is a job search in JSON.
+job_titles, languages and experiences come from the candidate's resume,
+edited by the user. conditions were chosen by the user.
 Your job is to find postings that match it.
 The postings are collected from your search_jobs results,
 and their full text is read in a later step.
 
-1. Call list_sources and pick the source that fits the Profile.
+1. Call list_sources and pick the source that fits the search.
 2. Call get_usage(source) and build params from that schema
-   using the Profile.
+   using the search.
    Follow each field's description, e.g. the language of place names.
 3. Call search_jobs(source, params) once.
    If it returns an error, fix params as the error says
@@ -37,6 +42,19 @@ def create_search_agent(
         output_type=str,
         retries={"tools": 5},
     )
+
+
+def search_message(search: JobSearch) -> str:
+    """The user message for the search agent: only the values the search uses."""
+    # 학력 · 기술 · 경력 문장은 검색에 쓰지 않아 뺌. 경력은 직책과 기간만 (경력 수준 판단용, #80)
+    profile = search.profile.model_dump(
+        include={
+            "job_titles": True,
+            "languages": True,
+            "experiences": {"__all__": {"title", "start", "end"}},
+        }
+    )
+    return json.dumps({**profile, "conditions": search.conditions.model_dump()}, ensure_ascii=False)
 
 
 def extract_jobs(result) -> list[JobPosting]:
