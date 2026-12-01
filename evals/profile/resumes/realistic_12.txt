@@ -1,0 +1,46 @@
+Isabel Hartley
+Berlin, Germany
+realistic_12@example.com
+
+PROFILE
+Lead project manager with experience coordinating cross-functional digital delivery teams and vendor rollouts.
+
+PROFESSIONAL EXPERIENCE
+
+Lead Project Manager | Silver Alder Services GmbH
+01/2023 – Present
+• Coordinated a phased billing-system rollout across Finance, Operations and IT.
+• Maintained the programme backlog and dependency register in Jira and Confluence.
+• Prepared steering committee materials in PowerPoint covering scope, risks and delivery milestones.
+• Introduced a weekly review of unresolved dependencies and escalated delays to sponsors.
+• Maintained the project plan in Microsoft Project and reviewed vendor deliverables.
+• Supported a team of four project coordinators through regular planning reviews.
+• Selected project: Customer billing platform rollout (03/2023 – 12/2024).
+• Maintained the integrated release schedule in Microsoft Project and tracked cross-team dependencies in Jira.
+• Mapped approval workflows in Microsoft Visio and coordinated user acceptance testing with Finance.
+• Used Miro for remote planning workshops and maintained decision logs in Confluence.
+
+Project Manager | Fern Valley Consulting Ltd
+02/2019 – 12/2022
+• Managed implementation schedules for three customer onboarding projects.
+• Tracked budgets and change requests in Excel.
+• Used Trello to coordinate actions with external implementation partners.
+
+Project Coordinator | Fern Valley Consulting Ltd
+09/2016 – 01/2019
+• Prepared meeting minutes and maintained the action register in SharePoint.
+• Compiled weekly status updates and followed up on outstanding approvals.
+
+EDUCATION
+M.Sc. – Project Management | 2016
+B.A. – Business Administration | 2014
+
+TECHNICAL SKILLS & CERTIFICATIONS
+PMP, Microsoft Visio, Microsoft Project, Jira, Miro, Confluence
+
+LANGUAGES
+English: native
+German: C1
+
+ADDITIONAL INFORMATION
+Preferred locations: Berlin, Munich; willing to travel up to 20%.

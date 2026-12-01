@@ -1,0 +1,39 @@
+Noah Parker
+Dublin, Ireland
+realistic_10@example.com
+
+PROFILE
+Commercial operations professional supporting account teams with reporting, pipeline hygiene and customer onboarding.
+
+PROFESSIONAL EXPERIENCE
+
+Sales Operations Specialist | Fable Ridge Software Ltd
+03/2022 – Present
+• Maintained account and opportunity records in Salesforce and investigated missing pipeline fields.
+• Prepared quarterly revenue forecasts in Excel with the regional sales managers.
+• Created a Power BI dashboard showing renewal dates and overdue onboarding tasks.
+• Coordinated handovers from sales to customer success and tracked outstanding commitments.
+• Documented the process for recording discounts and approval exceptions.
+• Selected project: Renewal forecasting pilot (01/2024 – 06/2024).
+• Combined Salesforce opportunity exports with contract records using Microsoft Power Query.
+• Developed a Power BI renewal dashboard using DAX measures for forecast coverage.
+• Coordinated a pilot with three account teams and documented discrepancies in forecast definitions.
+
+Customer Support Associate | Oak Lantern Services Ltd
+05/2019 – 02/2022
+• Handled customer requests in Zendesk and escalated billing issues to Finance.
+• Maintained internal help articles and suggested changes based on recurring questions.
+• Prepared weekly ticket summaries for the team lead.
+
+EDUCATION
+B.A. – Business Management | 2019
+
+TECHNICAL SKILLS & CERTIFICATIONS
+HubSpot, Microsoft PowerPoint, Salesforce, Microsoft Power Query, Power BI, DAX
+
+LANGUAGES
+English: native
+German: B1
+
+ADDITIONAL INFORMATION
+Interested in Berlin or Dublin. Available after six weeks’ notice.

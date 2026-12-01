@@ -1,0 +1,130 @@
+{
+  "id": "realistic_02",
+  "resume": "Lukas Winterfeld\nLeipzig, Germany\nrealistic_02@example.com\n\nPROFILE\nSoftware developer focused on internal web applications and interfaces. Experienced in small product teams and maintaining existing systems.\n\nPROFESSIONAL EXPERIENCE\n\nMid-Level Software Developer | Kieselbogen Digital GmbH\n10/2022 – Present\n• Developed REST APIs with FastAPI and Python to manage delivery orders.\n• Migrated several tables from MySQL to PostgreSQL and verified data integrity.\n• Created automated integration tests with pytest for the most common failure scenarios.\n• Managed deployments with Docker and GitLab CI/CD in coordination with operations.\n• Helped two new colleagues get familiar with the existing codebase.\n• Selected project: Delivery order portal migration (02/2024 – 10/2024).\n• Implemented asynchronous order notifications using Celery and RabbitMQ.\n• Built a React administration page with Material UI and connected it to the existing FastAPI endpoints.\n• Introduced OpenAPI contract checks and deployed the pilot environment using Kubernetes and Helm.\n\nJunior Software Developer | Elbweide Systeme GmbH\n09/2019 – 09/2022\n• Maintained the user interface of an internal application using TypeScript and React.\n• Investigated support tickets and documented reproducible test cases.\n• Implemented minor enhancements to a Java application.\n\nEDUCATION\nB.Sc. – Computer Science | 2019\n\nSKILLS & CERTIFICATIONS\nLinux, Redis, Git, Celery, RabbitMQ, React, Material UI, FastAPI, OpenAPI, Kubernetes, Helm\n\nLANGUAGES\nGerman: Native\nEnglish: C1\n\nADDITIONAL INFORMATION\nBased in Leipzig; open to relocating to Dresden. Three-month notice period.",
+  "expected": {
+    "seniority": "mid",
+    "languages": [
+      {
+        "code": "de",
+        "level": "native"
+      },
+      {
+        "code": "en",
+        "level": "fluent"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Mid-Level Software Developer",
+        "company": "Kieselbogen Digital GmbH",
+        "start": "2022-10",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Developed REST APIs with FastAPI and Python to manage delivery orders.",
+            "skills": [
+              "FastAPI",
+              "Python"
+            ]
+          },
+          {
+            "text": "Migrated several tables from MySQL to PostgreSQL and verified data integrity.",
+            "skills": [
+              "MySQL",
+              "PostgreSQL"
+            ]
+          },
+          {
+            "text": "Created automated integration tests with pytest for the most common failure scenarios.",
+            "skills": [
+              "pytest"
+            ]
+          },
+          {
+            "text": "Managed deployments with Docker and GitLab CI/CD in coordination with operations.",
+            "skills": [
+              "Docker",
+              "GitLab CI/CD"
+            ]
+          },
+          {
+            "text": "Helped two new colleagues get familiar with the existing codebase.",
+            "skills": []
+          },
+          {
+            "text": "Selected project: Delivery order portal migration (02/2024 – 10/2024).",
+            "skills": []
+          },
+          {
+            "text": "Implemented asynchronous order notifications using Celery and RabbitMQ.",
+            "skills": [
+              "Celery",
+              "RabbitMQ"
+            ]
+          },
+          {
+            "text": "Built a React administration page with Material UI and connected it to the existing FastAPI endpoints.",
+            "skills": [
+              "React",
+              "Material UI",
+              "FastAPI"
+            ]
+          },
+          {
+            "text": "Introduced OpenAPI contract checks and deployed the pilot environment using Kubernetes and Helm.",
+            "skills": [
+              "OpenAPI",
+              "Kubernetes",
+              "Helm"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Elbweide Systeme GmbH",
+        "start": "2019-09",
+        "end": "2022-09",
+        "highlights": [
+          {
+            "text": "Maintained the user interface of an internal application using TypeScript and React.",
+            "skills": [
+              "TypeScript",
+              "React"
+            ]
+          },
+          {
+            "text": "Investigated support tickets and documented reproducible test cases.",
+            "skills": []
+          },
+          {
+            "text": "Implemented minor enhancements to a Java application.",
+            "skills": [
+              "Java"
+            ]
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "B.Sc.",
+        "subject": "Computer Science",
+        "end": "2019"
+      }
+    ],
+    "other_skills": [
+      "Linux",
+      "Redis",
+      "Git",
+      "Celery",
+      "RabbitMQ",
+      "React",
+      "Material UI",
+      "FastAPI",
+      "OpenAPI",
+      "Kubernetes",
+      "Helm"
+    ]
+  }
+}
