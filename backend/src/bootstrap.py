@@ -10,7 +10,7 @@ MCP 도구는 registry에서 출처를 이름으로 찾아 쓴다. 이 파일은
 출처 클라이언트는 외부 API와의 HTTP 연결을 열어 두고 계속 다시 쓴다.
 main.py는 앱이 켜질 때 Container.open()으로 이 연결을 열고, 앱이 꺼질 때 닫는다.
 
-bootstrap()에 가짜 출처를 넘기면 실제 API를 부르지 않는다 (test/test_bootstrap.py).
+bootstrap()에 가짜 출처를 넘기면 실제 API를 부르지 않는다 (backend/test/test_bootstrap.py).
 Cosmic Python 13장에 나오는 bootstrap 스크립트와 같은 역할이다.
 """
 
