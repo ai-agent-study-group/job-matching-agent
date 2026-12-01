@@ -1,0 +1,112 @@
+{
+  "id": "realistic_10",
+  "resume": "Noah Parker\nDublin, Ireland\nrealistic_10@example.com\n\nPROFILE\nCommercial operations professional supporting account teams with reporting, pipeline hygiene and customer onboarding.\n\nPROFESSIONAL EXPERIENCE\n\nSales Operations Specialist | Fable Ridge Software Ltd\n03/2022 – Present\n• Maintained account and opportunity records in Salesforce and investigated missing pipeline fields.\n• Prepared quarterly revenue forecasts in Excel with the regional sales managers.\n• Created a Power BI dashboard showing renewal dates and overdue onboarding tasks.\n• Coordinated handovers from sales to customer success and tracked outstanding commitments.\n• Documented the process for recording discounts and approval exceptions.\n• Selected project: Renewal forecasting pilot (01/2024 – 06/2024).\n• Combined Salesforce opportunity exports with contract records using Microsoft Power Query.\n• Developed a Power BI renewal dashboard using DAX measures for forecast coverage.\n• Coordinated a pilot with three account teams and documented discrepancies in forecast definitions.\n\nCustomer Support Associate | Oak Lantern Services Ltd\n05/2019 – 02/2022\n• Handled customer requests in Zendesk and escalated billing issues to Finance.\n• Maintained internal help articles and suggested changes based on recurring questions.\n• Prepared weekly ticket summaries for the team lead.\n\nEDUCATION\nB.A. – Business Management | 2019\n\nTECHNICAL SKILLS & CERTIFICATIONS\nHubSpot, Microsoft PowerPoint, Salesforce, Microsoft Power Query, Power BI, DAX\n\nLANGUAGES\nEnglish: native\nGerman: B1\n\nADDITIONAL INFORMATION\nInterested in Berlin or Dublin. Available after six weeks’ notice.",
+  "expected": {
+    "seniority": null,
+    "languages": [
+      {
+        "code": "en",
+        "level": "native"
+      },
+      {
+        "code": "de",
+        "level": "good"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Sales Operations Specialist",
+        "company": "Fable Ridge Software Ltd",
+        "start": "2022-03",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Maintained account and opportunity records in Salesforce and investigated missing pipeline fields.",
+            "skills": [
+              "Salesforce"
+            ]
+          },
+          {
+            "text": "Prepared quarterly revenue forecasts in Excel with the regional sales managers.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Created a Power BI dashboard showing renewal dates and overdue onboarding tasks.",
+            "skills": [
+              "Power BI"
+            ]
+          },
+          {
+            "text": "Coordinated handovers from sales to customer success and tracked outstanding commitments.",
+            "skills": []
+          },
+          {
+            "text": "Documented the process for recording discounts and approval exceptions.",
+            "skills": []
+          },
+          {
+            "text": "Selected project: Renewal forecasting pilot (01/2024 – 06/2024).",
+            "skills": []
+          },
+          {
+            "text": "Combined Salesforce opportunity exports with contract records using Microsoft Power Query.",
+            "skills": [
+              "Salesforce",
+              "Microsoft Power Query"
+            ]
+          },
+          {
+            "text": "Developed a Power BI renewal dashboard using DAX measures for forecast coverage.",
+            "skills": [
+              "Power BI",
+              "DAX"
+            ]
+          },
+          {
+            "text": "Coordinated a pilot with three account teams and documented discrepancies in forecast definitions.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "title": "Customer Support Associate",
+        "company": "Oak Lantern Services Ltd",
+        "start": "2019-05",
+        "end": "2022-02",
+        "highlights": [
+          {
+            "text": "Handled customer requests in Zendesk and escalated billing issues to Finance.",
+            "skills": [
+              "Zendesk"
+            ]
+          },
+          {
+            "text": "Maintained internal help articles and suggested changes based on recurring questions.",
+            "skills": []
+          },
+          {
+            "text": "Prepared weekly ticket summaries for the team lead.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "B.A.",
+        "subject": "Business Management",
+        "end": "2019"
+      }
+    ],
+    "other_skills": [
+      "HubSpot",
+      "Microsoft PowerPoint",
+      "Salesforce",
+      "Microsoft Power Query",
+      "Power BI",
+      "DAX"
+    ]
+  }
+}

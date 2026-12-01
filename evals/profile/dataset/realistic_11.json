@@ -1,0 +1,117 @@
+{
+  "id": "realistic_11",
+  "resume": "Minseok Park\nHamburg, Germany\nrealistic_11@example.com\n\nPROFILE\nAutomation engineer experienced in manufacturing automation and equipment improvements, comfortable troubleshooting machinery alongside production staff.\n\nPROFESSIONAL EXPERIENCE\n\nAutomation Engineer | Hanbit Motion\n04/2024 – 03/2027\n• Modified PLC programs in Siemens TIA Portal and verified sensor signals on production lines.\n• Reviewed control responses using MATLAB and Simulink.\n• Recorded causes of equipment downtime and discussed preventive measures with maintenance staff.\n• Updated electrical drawings in EPLAN.\n• Selected project: Packaging line retrofit (06/2025 – 02/2026).\n• Integrated a new conveyor controller in Siemens TIA Portal and tested communication over PROFINET.\n• Configured operator screens using Siemens WinCC and verified alarms during factory acceptance testing.\n• Updated electrical schematics in EPLAN and recorded commissioning issues before the production handover.\n\nEquipment Technician | Dongrim Machinery\n09/2020 – 03/2024\n• Updated equipment layouts and installation drawings using AutoCAD.\n• Maintained preventive maintenance records for production equipment in Excel.\n• Logged issues identified during commissioning of new equipment.\n\nEDUCATION\nBachelor’s degree – Mechanical Engineering | 2020\n\nSKILLS & CERTIFICATIONS\nCODESYS, SolidWorks, Siemens TIA Portal, PROFINET, Siemens WinCC, EPLAN\n\nLANGUAGES\nKorean: Native\nGerman: B1\nEnglish: B2\n\nADDITIONAL INFORMATION\nCurrent contract ends in March 2027. Preferred locations: Hamburg or Bremen.",
+  "expected": {
+    "seniority": null,
+    "languages": [
+      {
+        "code": "ko",
+        "level": "native"
+      },
+      {
+        "code": "de",
+        "level": "good"
+      },
+      {
+        "code": "en",
+        "level": "good"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Automation Engineer",
+        "company": "Hanbit Motion",
+        "start": "2024-04",
+        "end": "2027-03",
+        "highlights": [
+          {
+            "text": "Modified PLC programs in Siemens TIA Portal and verified sensor signals on production lines.",
+            "skills": [
+              "Siemens TIA Portal",
+              "PLC"
+            ]
+          },
+          {
+            "text": "Reviewed control responses using MATLAB and Simulink.",
+            "skills": [
+              "MATLAB",
+              "Simulink"
+            ]
+          },
+          {
+            "text": "Recorded causes of equipment downtime and discussed preventive measures with maintenance staff.",
+            "skills": []
+          },
+          {
+            "text": "Updated electrical drawings in EPLAN.",
+            "skills": [
+              "EPLAN"
+            ]
+          },
+          {
+            "text": "Selected project: Packaging line retrofit (06/2025 – 02/2026).",
+            "skills": []
+          },
+          {
+            "text": "Integrated a new conveyor controller in Siemens TIA Portal and tested communication over PROFINET.",
+            "skills": [
+              "Siemens TIA Portal",
+              "PROFINET"
+            ]
+          },
+          {
+            "text": "Configured operator screens using Siemens WinCC and verified alarms during factory acceptance testing.",
+            "skills": [
+              "Siemens WinCC"
+            ]
+          },
+          {
+            "text": "Updated electrical schematics in EPLAN and recorded commissioning issues before the production handover.",
+            "skills": [
+              "EPLAN"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Equipment Technician",
+        "company": "Dongrim Machinery",
+        "start": "2020-09",
+        "end": "2024-03",
+        "highlights": [
+          {
+            "text": "Updated equipment layouts and installation drawings using AutoCAD.",
+            "skills": [
+              "AutoCAD"
+            ]
+          },
+          {
+            "text": "Maintained preventive maintenance records for production equipment in Excel.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Logged issues identified during commissioning of new equipment.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "Bachelor’s degree",
+        "subject": "Mechanical Engineering",
+        "end": "2020"
+      }
+    ],
+    "other_skills": [
+      "CODESYS",
+      "SolidWorks",
+      "Siemens TIA Portal",
+      "PROFINET",
+      "Siemens WinCC",
+      "EPLAN"
+    ]
+  }
+}
