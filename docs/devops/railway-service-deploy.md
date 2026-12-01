@@ -1,5 +1,7 @@
 ## Railway 백엔드 배포 가이드 및 작업 기록 — Issue #48
 
+> 이 문서는 당시의 배포 기록입니다. 현재 저장소 구조에서는 백엔드 Root Directory가 `/backend`이며 Dockerfile도 그 안에 있습니다. 최신 실행 방법은 저장소 README를 참고하세요.
+
 - **프로젝트:** `ai-agent-study-group/job-matching-agent`
 - **관련 이슈:** [#48 — Cloud provider Railway](https://github.com/ai-agent-study-group/job-matching-agent/issues/48)
 - **작성일:** 2026-11-17
@@ -194,7 +196,7 @@ uv run fastmcp list "$BASE_URL/mcp"
 - [Shared Variables 스크린샷](https://github.com/user-attachments/assets/81ef1c47-c795-4889-a829-a26d7240c602)
 - [Public Networking 스크린샷](https://github.com/user-attachments/assets/79649a94-8c93-499b-96dc-7a368ee8d079)
 - [MCP Streamable HTTP 최종 검증 댓글](https://github.com/ai-agent-study-group/job-matching-agent/issues/48#issuecomment-6950642409)
-- [저장소 Dockerfile](https://github.com/ai-agent-study-group/job-matching-agent/blob/main/Dockerfile)
+- [저장소 Dockerfile](https://github.com/ai-agent-study-group/job-matching-agent/blob/main/backend/Dockerfile)
 - [Railway Services 문서](https://docs.railway.com/services)
 - [Railway Variables 문서](https://docs.railway.com/variables)
 - [Railway Public Networking 문서](https://docs.railway.com/networking/public-networking)
