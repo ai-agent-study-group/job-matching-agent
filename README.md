@@ -62,14 +62,14 @@ agent는 MCP 도구로 제공하지 않습니다. 제공하면 AI 앱이 agent�
 
 검색 결과가 상한을 넘으면 `search_jobs`가 조건을 좁히라는 오류를 돌려줍니다.
 
-새 출처는 `port/outbound/source.py`의 `JobSource` 인터페이스를 구현하고, `src/bootstrap.py`의 출처 목록에 한 줄 추가합니다. MCP 도구 코드는 고치지 않아도 됩니다. 구현 예는 [연방고용청 어댑터](https://github.com/ai-agent-study-group/job-matching-agent/wiki/BE-티켓-11)와 [freehire 어댑터](https://github.com/ai-agent-study-group/job-matching-agent/wiki/BE-티켓-15) 작업 메모에 있습니다.
+새 출처는 `backend/src/port/outbound/source.py`의 `JobSource` 인터페이스를 구현하고, `backend/src/bootstrap.py`의 출처 목록에 한 줄 추가합니다. MCP 도구 코드는 고치지 않아도 됩니다. 구현 예는 [연방고용청 어댑터](https://github.com/ai-agent-study-group/job-matching-agent/wiki/BE-티켓-11)와 [freehire 어댑터](https://github.com/ai-agent-study-group/job-matching-agent/wiki/BE-티켓-15) 작업 메모에 있습니다.
 
 ## 폴더 구조
 
 `backend/src/`는 헥사고날(포트 · 어댑터) 구조입니다. `domain`과 `service`는 FastAPI, MCP, 출처 API에 의존하지 않고, `port`에 정한 인터페이스로만 바깥과 연결됩니다.
 
 ```
-src/
+backend/src/
   domain/       공용 데이터 형식: JobPosting, Profile, Source
   port/
     inbound/    mcp · api가 부르는 인터페이스: JobServicePort, RegistryServicePort
@@ -80,7 +80,7 @@ src/
     outbound/   source/api/arbeitsagentur/, source/api/freehire/
   bootstrap.py  출처 클라이언트를 만들어 registry에 넣는 곳
   main.py       앱 시작점: /api와 /mcp를 FastAPI 앱 하나에 올림
-test/           src/와 같은 구조의 테스트
+backend/test/   backend/src/와 같은 구조의 테스트
 web/            JMA 앱 (Next.js)
 docs/           문서 사이트(index.html)와 그림. 문서 본문은 Wiki에 있음
 ```
@@ -159,8 +159,8 @@ claude mcp add --transport http jobs http://localhost:8000/mcp
 (cd backend && uv run ruff check . && uv run ruff format --check .)
 ```
 
-- 의존성 추가: `uv add <라이브러리>` (개발 도구는 `uv add --dev <라이브러리>`)
-- `src/` 바로 아래에 패키지(폴더)를 새로 만들면 `pyproject.toml`의 `module-name` 목록에도 추가 (`main.py`는 파일이라 제외)
+- 의존성 추가: `backend/`에서 `uv add <라이브러리>` 실행 (개발 도구는 `uv add --dev <라이브러리>`)
+- `backend/src/` 바로 아래에 패키지(폴더)를 새로 만들면 `backend/pyproject.toml`의 `module-name` 목록에도 추가 (`main.py`는 파일이라 제외)
 
 Docker로 실행할 수도 있습니다.
 
