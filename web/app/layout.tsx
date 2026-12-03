@@ -28,11 +28,18 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * 헤더 · 푸터 · Provider로 모든 페이지를 감쌉니다.
+ * @param {object} props - 레이아웃 props
+ * @param {React.ReactNode} props.children - 페이지 내용
+ * @returns {JSX.Element} 루트 레이아웃
+ */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    // 브라우저 확장(LanguageTool 등)이 html에 속성을 붙여 생기는 hydration 경고를 끔
+    <html lang="ko" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
         <a
           href="#main"
@@ -44,7 +51,7 @@ export default function RootLayout({
         <Providers>{children}</Providers>
         <footer className="page-shell mt-16 flex flex-wrap justify-between gap-3 border-t border-border py-7 text-xs leading-6 text-muted-foreground">
           <span>{SITE_NAME} · 채용공고와 이력서를 한국어로 매칭.</span>
-          <span>학습용 데모 · 실제 AI 미연결 · 일반 정보 안내</span>
+          <span>학습용 데모 · 일반 정보 안내</span>
         </footer>
       </body>
     </html>
