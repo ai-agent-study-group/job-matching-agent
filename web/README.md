@@ -37,14 +37,14 @@ BE 응답 타입은 직접 쓰지 않고 `lib/api-types/api.generated.ts`에서 
 
 ### 환경 변수
 
-실행 전 `web/.env.local`에 아래 변수를 설정합니다. `NEXT_PUBLIC_*` 변수는 `next build` 시 코드에 포함되는 값이고, 나머지는 모두 서버 런타임 전용입니다.
+실행 전 필요에 따라 `web/.env.local`에 아래 변수를 설정합니다. `WORKOS_*`와 `NEXT_PUBLIC_WORKOS_REDIRECT_URI` 3개 중 하나라도 빠지면(또는 `WORKOS_COOKIE_PASSWORD`가 32자 미만이면) 로컬 무인증 모드로 동작해 로그인 UI와 토큰 첨부를 건너뜁니다. (백엔드 `.env`에도 `WORKOS_CLIENT_ID`가 없으면 동일하게 무인증 모드로 동작합니다.)
 
 | 변수                              | 내용                                                                                                            |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `WORKOS_CLIENT_ID`                | 백엔드와 같은 WorkOS Client ID                                                                                  |
 | `WORKOS_COOKIE_PASSWORD`          | 세션 쿠키 암호 (32자 이상, 예: `openssl rand -base64 32`)                                                       |
 | `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | **빌드(`next build`) 때 넣는 값**. 로컬은 `http://localhost:3000/callback`. WorkOS 대시보드 Redirect URI와 일치 |
-| `BACKEND_URL`                     | 우리 백엔드 주소 (`fetchBackend` 서버 전용, AuthKit 변수 아님). 로컬은 `http://localhost:8000`                  |
+| `BACKEND_URL`                     | 우리 백엔드 주소 (`fetchBackend` 서버 런타임 전용, AuthKit 변수 아님). 로컬은 `http://localhost:8000`           |
 
 > `WORKOS_API_KEY`는 넣지 않습니다. 로그인만 하는 앱이라 `authkit-nextjs`를 API 키 없이 OAuth 공개 클라이언트(PKCE)로 씁니다. WorkOS SDK가 이 변수를 직접 읽어서 값이 하나라도 있으면 키 방식으로 바뀌므로 `.env*` 파일과 Railway 변수 어디에도 두지 마세요.
 

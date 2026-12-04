@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSignInUrl } from "@workos-inc/authkit-nextjs";
+import { getWorkosRedirectUri, isWorkosConfigured } from "@/lib/workos-env";
 
 /**
  * Open Redirect를 막기 위해 동일 오리진 상대 경로인지 확인합니다.
@@ -19,10 +20,19 @@ const getSafeReturnTo = (value: string | null): string | undefined => {
  * @returns {Promise<NextResponse>} WorkOS AuthKit 리다이렉트 응답
  */
 export const GET = async (request: NextRequest) => {
+  if (!isWorkosConfigured()) {
+    return NextResponse.json(
+      { detail: "WorkOS authentication is not configured" },
+      { status: 503 },
+    );
+  }
   const returnTo = getSafeReturnTo(
     request.nextUrl.searchParams.get("returnTo"),
   );
-  const signInUrl = await getSignInUrl(returnTo ? { returnTo } : undefined);
+  const signInUrl = await getSignInUrl({
+    redirectUri: getWorkosRedirectUri(),
+    ...(returnTo ? { returnTo } : {}),
+  });
   return NextResponse.redirect(signInUrl, {
     headers: {
       "cache-control":

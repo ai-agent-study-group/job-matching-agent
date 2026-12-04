@@ -1,7 +1,6 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { handleAuth } from "@workos-inc/authkit-nextjs";
-
-const REDIRECT_URI_ENV_KEY = "NEXT_PUBLIC_WORKOS_REDIRECT_URI";
+import { getWorkosRedirectUri, isWorkosConfigured } from "@/lib/workos-env";
 
 /**
  * `NEXT_PUBLIC_WORKOS_REDIRECT_URI`에서 origin을 추출합니다.
@@ -9,7 +8,7 @@ const REDIRECT_URI_ENV_KEY = "NEXT_PUBLIC_WORKOS_REDIRECT_URI";
  * @returns {string | undefined} 공개 origin, 환경 변수가 없으면 undefined
  */
 const getBaseURL = (): string | undefined => {
-  const redirectUri = process.env[REDIRECT_URI_ENV_KEY];
+  const redirectUri = getWorkosRedirectUri();
   if (!redirectUri) {
     return undefined;
   }
@@ -21,8 +20,15 @@ const getBaseURL = (): string | undefined => {
  * @param {NextRequest} request - WorkOS 콜백 GET 요청
  * @returns {Promise<Response>} 세션 쿠키와 리다이렉트 응답
  */
-export const GET = (request: NextRequest) =>
-  handleAuth({
+export const GET = (request: NextRequest) => {
+  if (!isWorkosConfigured()) {
+    return NextResponse.json(
+      { detail: "WorkOS authentication is not configured" },
+      { status: 503 },
+    );
+  }
+  return handleAuth({
     returnPathname: "/",
     baseURL: getBaseURL(),
   })(request);
+};
