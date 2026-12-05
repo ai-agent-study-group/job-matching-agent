@@ -1,0 +1,108 @@
+{
+  "id": "realistic_04",
+  "resume": "Nadine Falkenau\nBremen, Germany\nrealistic_04@example.com\n\nPROFILE\nAccounting professional experienced in accounts receivable and open-item reconciliation, with a particular focus on accurate documentation.\n\nPROFESSIONAL EXPERIENCE\n\nAccounts Receivable Clerk | Weserlicht Handel GmbH\n11/2021 – Present\n• Reconciled outstanding customer balances in SAP FI and resolved discrepancies with Sales.\n• Prepared dunning lists in Excel and monthly reports for the team lead.\n• Reviewed credit notes and documented their allocation to original invoices.\n• Supported year-end closing through account reconciliations.\n• Handled enquiries about incoming payments and agreed instalment plans.\n• Selected project: Receivables reporting improvement (03/2024 – 08/2024).\n• Combined monthly SAP FI open-item exports with Microsoft Power Query to reduce manual consolidation.\n• Created a Microsoft Excel reconciliation workbook with documented checks for duplicate payments.\n• Piloted the workbook with two colleagues and recorded exceptions before the month-end close.\n\nCommercial Assistant | Moorwinkel Logistik KG\n08/2017 – 10/2021\n• Entered supplier invoices in DATEV and forwarded unresolved documents to the responsible department.\n• Maintained supplier master data and checked changes to bank details.\n• Helped the team maintain contract records.\n\nEDUCATION\nVocational qualification – Office Management | 2017\n\nSKILLS & CERTIFICATIONS\nMicrosoft Outlook, Microsoft Word, SAP FI, Microsoft Power Query, Microsoft Excel\n\nLANGUAGES\nGerman: Native\nEnglish: B1\n\nADDITIONAL INFORMATION\nAvailable for part-time work of at least 32 hours per week; preferred location: Bremen.",
+  "expected": {
+    "seniority": null,
+    "languages": [
+      {
+        "code": "de",
+        "level": "native"
+      },
+      {
+        "code": "en",
+        "level": "good"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Accounts Receivable Clerk",
+        "company": "Weserlicht Handel GmbH",
+        "start": "2021-11",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Reconciled outstanding customer balances in SAP FI and resolved discrepancies with Sales.",
+            "skills": [
+              "SAP FI"
+            ]
+          },
+          {
+            "text": "Prepared dunning lists in Excel and monthly reports for the team lead.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Reviewed credit notes and documented their allocation to original invoices.",
+            "skills": []
+          },
+          {
+            "text": "Supported year-end closing through account reconciliations.",
+            "skills": []
+          },
+          {
+            "text": "Handled enquiries about incoming payments and agreed instalment plans.",
+            "skills": []
+          },
+          {
+            "text": "Selected project: Receivables reporting improvement (03/2024 – 08/2024).",
+            "skills": []
+          },
+          {
+            "text": "Combined monthly SAP FI open-item exports with Microsoft Power Query to reduce manual consolidation.",
+            "skills": [
+              "SAP FI",
+              "Microsoft Power Query"
+            ]
+          },
+          {
+            "text": "Created a Microsoft Excel reconciliation workbook with documented checks for duplicate payments.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Piloted the workbook with two colleagues and recorded exceptions before the month-end close.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "title": "Commercial Assistant",
+        "company": "Moorwinkel Logistik KG",
+        "start": "2017-08",
+        "end": "2021-10",
+        "highlights": [
+          {
+            "text": "Entered supplier invoices in DATEV and forwarded unresolved documents to the responsible department.",
+            "skills": [
+              "DATEV"
+            ]
+          },
+          {
+            "text": "Maintained supplier master data and checked changes to bank details.",
+            "skills": []
+          },
+          {
+            "text": "Helped the team maintain contract records.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "Vocational qualification",
+        "subject": "Office Management",
+        "end": "2017"
+      }
+    ],
+    "other_skills": [
+      "Microsoft Outlook",
+      "Microsoft Word",
+      "SAP FI",
+      "Microsoft Power Query",
+      "Microsoft Excel"
+    ]
+  }
+}

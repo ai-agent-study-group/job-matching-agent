@@ -1,0 +1,40 @@
+Dr. Felix Tannberg
+Potsdam, Germany
+realistic_09@example.com
+
+PROFILE
+Research scientist specializing in quantitative ecology and reproducible data analysis, with an interest in applied research projects.
+
+PROFESSIONAL EXPERIENCE
+
+Research Scientist | Institute for Landscape Dynamics
+09/2022 – Present
+• Analyzed multi-year vegetation data in R and documented the statistical models.
+• Processed spatial data in QGIS and checked coordinate reference systems.
+• Created reproducible reports using Quarto and Git.
+• Coordinated quality checks on data collected by field teams.
+• Supported the preparation of manuscripts and project reports.
+• Selected project: Regional vegetation monitoring study (04/2023 – 10/2025).
+• Modelled species occurrence using the R packages lme4 and terra.
+• Automated preprocessing of satellite imagery with Python, Rasterio and GeoPandas.
+• Archived reproducible analysis scripts and data dictionaries using Zenodo.
+
+Doctoral Researcher | Centre for Environmental Research
+10/2018 – 08/2022
+• Developed analyses for experimental series using Python and NumPy.
+• Maintained metadata and sample lists in Excel.
+• Supervised student assistants during the field season.
+
+EDUCATION
+Dr. rer. nat. – Ecology | 2022
+M.Sc. – Biology | 2018
+
+SKILLS & CERTIFICATIONS
+LaTeX, Linux, PostGIS, R, lme4, terra, Python, Rasterio, GeoPandas, Zenodo
+
+LANGUAGES
+German: Native
+English: C1
+
+ADDITIONAL INFORMATION
+Willing to travel for work; preferred locations: Potsdam or Berlin.

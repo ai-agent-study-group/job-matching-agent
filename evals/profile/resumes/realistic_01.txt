@@ -1,0 +1,48 @@
+Maya Bennett
+Berlin, Germany
+realistic_01@example.com
+
+PROFILE
+Senior data analyst with a background in subscription operations and finance. I enjoy turning inconsistent operational data into reporting that teams can actually use.
+
+PROFESSIONAL EXPERIENCE
+
+Senior Data Analyst | Linden Ferry Mobility GmbH
+04/2023 – Present
+• Built a daily revenue reconciliation pipeline in Python and PostgreSQL, replacing three manually maintained spreadsheets.
+• Designed Power BI dashboards for payment failures, cancellations and monthly recurring revenue; reviewed definitions with Finance.
+• Investigated discrepancies between billing exports and warehouse records before the month-end close.
+• Used dbt to document and test transformations, including unique-key and null checks.
+• Reduced the average weekly reporting preparation time from six hours to roughly ninety minutes.
+• Tech stack: Python, Postgres, dbt, Power BI, Git.
+• Selected project: Revenue reconciliation modernization (05/2024 – 11/2024).
+• Designed an incremental ingestion workflow using Apache Airflow and SQLAlchemy to consolidate daily billing files.
+• Added Great Expectations checks for duplicate invoice IDs and missing currency codes.
+• Published a Streamlit exception review tool for the finance team; prepared a handover guide and monitored the first two monthly closes.
+
+Data Analyst | Harbour Finch Retail Ltd
+08/2020 – 03/2023
+• Prepared weekly stock and sales reports in Excel for twelve stores.
+• Wrote SQL queries to investigate refund patterns and missing product identifiers.
+• Maintained a Tableau dashboard used in the regional trading meeting.
+• Worked with store managers to resolve recurring differences in stock counts.
+
+Reporting Intern | Harbour Finch Retail Ltd
+02/2020 – 07/2020
+• Cleaned supplier files with pandas and checked totals against purchase records.
+• Documented the monthly reporting checklist for the next intern.
+
+EDUCATION
+M.Sc. – Business Analytics | 2020
+B.Sc. – Economics | 2018
+
+TECHNICAL SKILLS & CERTIFICATIONS
+Apache Airflow, Docker, Microsoft Excel, SQLAlchemy, Great Expectations, Streamlit
+
+LANGUAGES
+English: native
+German: B2
+
+ADDITIONAL INFORMATION
+Open to Berlin or Hamburg; hybrid preferred.
+Interests: cycling, volunteering at a repair café.
