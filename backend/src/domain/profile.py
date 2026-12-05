@@ -77,12 +77,9 @@ class Profile(BaseModel):
 
     # 검색할 직무명. agent가 제안하고 사용자가 화면에서 고침 (#79)
     job_titles: list[NonBlank] = Field(
-        default_factory=list,
-        description="Job titles to search for, based on the roles and skills in the resume.",
+        default_factory=list, description="Job titles to search for."
     )
-    languages: list[Language] = Field(
-        default_factory=list, description="Only languages explicitly stated."
-    )
+    languages: list[Language] = Field(default_factory=list)
     experiences: list[Experience] = Field(default_factory=list)
     educations: list[Education] = Field(default_factory=list)
     other_skills: list[NonBlank] = Field(

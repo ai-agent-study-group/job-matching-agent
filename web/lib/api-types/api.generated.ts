@@ -222,13 +222,10 @@ export interface components {
         "Profile-Input": {
             /**
              * Job Titles
-             * @description Job titles to search for, based on the roles and skills in the resume.
+             * @description Job titles to search for.
              */
             job_titles?: string[];
-            /**
-             * Languages
-             * @description Only languages explicitly stated.
-             */
+            /** Languages */
             languages?: components["schemas"]["Language"][];
             /** Experiences */
             experiences?: components["schemas"]["Experience"][];
@@ -244,13 +241,10 @@ export interface components {
         "Profile-Output": {
             /**
              * Job Titles
-             * @description Job titles to search for, based on the roles and skills in the resume.
+             * @description Job titles to search for.
              */
             job_titles: string[];
-            /**
-             * Languages
-             * @description Only languages explicitly stated.
-             */
+            /** Languages */
             languages: components["schemas"]["Language"][];
             /** Experiences */
             experiences: components["schemas"]["Experience"][];
