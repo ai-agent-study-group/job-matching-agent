@@ -579,15 +579,14 @@
             },
             "type": "array",
             "title": "Job Titles",
-            "description": "Job titles to search for, based on the roles and skills in the resume."
+            "description": "Job titles to search for."
           },
           "languages": {
             "items": {
               "$ref": "#/components/schemas/Language"
             },
             "type": "array",
-            "title": "Languages",
-            "description": "Only languages explicitly stated."
+            "title": "Languages"
           },
           "experiences": {
             "items": {
@@ -626,15 +625,14 @@
             },
             "type": "array",
             "title": "Job Titles",
-            "description": "Job titles to search for, based on the roles and skills in the resume."
+            "description": "Job titles to search for."
           },
           "languages": {
             "items": {
               "$ref": "#/components/schemas/Language"
             },
             "type": "array",
-            "title": "Languages",
-            "description": "Only languages explicitly stated."
+            "title": "Languages"
           },
           "experiences": {
             "items": {
