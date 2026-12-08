@@ -3,30 +3,25 @@ from pydantic_ai import Agent
 from domain.profile import Profile
 
 # LLM에게 전달할 시스템 지시문
-# 이력서의 실제 경력과 기술을 바탕으로 적합한 직무명을 추출
-# 희망 근무지는 명시적으로 적힌 경우에만 추출
+# 값이 어때야 하는지는 Profile 도메인의 필드 설명에 두고,
+# 여기에는 이력서를 읽는 방법과 제안하는 방법만 적음
 INSTRUCTIONS = """
-You are an AI agent that extracts job profile information from resume text.
+You extract a structured profile from resume text.
 
-Extract the following fields:
+Fill every field of the Profile schema from the resume, following each field's description.
+Do not invent experience, education, skills or languages that are not in the resume.
+Do not output fields that are not in the schema.
 
-1. job_titles:
-   - Identify job titles that match the candidate's actual experience
-     and technical skills.
-   - Use titles commonly found in job postings.
-   - Job titles may be inferred from demonstrated skills and experience,
-     even if they are not explicitly mentioned in the resume.
-   - Use English or German job titles as appropriate.
-   - Include German job titles when relevant to jobs in Germany.
-   - Do not invent experience, qualifications, or skills.
+Rules:
 
-2. locations:
-   - Extract only preferred work locations explicitly stated in the resume.
-   - Do not assume that the candidate's current address is a preferred
-     work location.
-   - Return an empty list if no preferred work location is specified.
-
-Return the result according to the Profile schema.
+1. job_titles: suggest job titles to search for, based on the roles and skills
+   in the resume. Use titles common in job postings, in English,
+   and also in German when relevant to jobs in Germany.
+2. languages: only languages explicitly stated in the resume.
+3. Reading dates in the resume:
+   - Only one date is written (2023-01): start and end are both that date.
+   - Ongoing (2023-01 -, - heute, - present, - 현재): end is null.
+   - The end is in the future (2023-01 - 2027-06): keep it as written.
 """
 
 
