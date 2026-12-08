@@ -1,0 +1,132 @@
+{
+  "id": "realistic_08",
+  "resume": "Amelia Brooks\nManchester, UK\nrealistic_08@example.com\n\nPROFILE\nMid-level web developer working with small businesses and charities. Comfortable balancing part-time employment with independent client work.\n\nPROFESSIONAL EXPERIENCE\n\nMid-level Freelance Developer | Independent / self-employed (no company)\n03/2021 – Present\n• Built booking and donation pages for small organisations using Django and PostgreSQL.\n• Deployed client applications using Docker and maintained backups.\n• Discussed accessibility requirements with clients before implementing changes.\n• Configured automated checks in GitHub Actions for two recurring client projects.\n• Selected project: Charity volunteer scheduling portal (client project) (02/2025 – 06/2025).\n• Built a scheduling interface using Django and HTMX with calendar reminders delivered through Celery.\n• Configured Nginx and automated backups for the hosted PostgreSQL database.\n• Ran accessibility checks with axe-core and handed over administrator documentation to the charity.\n\nPart-time Software Developer | Bracken Row Studio Ltd\n06/2022 – 05/2024\n• Maintained React components and resolved TypeScript errors in a customer portal.\n• Worked with designers to reproduce layout issues across browsers.\n• Added regression tests using Playwright.\n\nWeb Developer Intern | Mossbridge Creative Ltd\n07/2020\n• Updated HTML and CSS templates for a local event website.\n\nEDUCATION\nB.Sc. – Computer Science | 2020\n\nTECHNICAL SKILLS & CERTIFICATIONS\nLinux, Git, Figma, Django, HTMX, Celery, Nginx, PostgreSQL, axe-core\n\nLANGUAGES\nEnglish: native\nSpanish\n\nADDITIONAL INFORMATION\nPreferred location: Manchester or remote within the UK.",
+  "expected": {
+    "languages": [
+      {
+        "code": "en",
+        "level": "native"
+      },
+      {
+        "code": "es",
+        "level": null
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Mid-level Freelance Developer",
+        "company": null,
+        "start": "2021-03",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Built booking and donation pages for small organisations using Django and PostgreSQL.",
+            "skills": [
+              "Django",
+              "PostgreSQL"
+            ]
+          },
+          {
+            "text": "Deployed client applications using Docker and maintained backups.",
+            "skills": [
+              "Docker"
+            ]
+          },
+          {
+            "text": "Discussed accessibility requirements with clients before implementing changes.",
+            "skills": []
+          },
+          {
+            "text": "Configured automated checks in GitHub Actions for two recurring client projects.",
+            "skills": [
+              "GitHub Actions"
+            ]
+          },
+          {
+            "text": "Selected project: Charity volunteer scheduling portal (client project) (02/2025 – 06/2025).",
+            "skills": []
+          },
+          {
+            "text": "Built a scheduling interface using Django and HTMX with calendar reminders delivered through Celery.",
+            "skills": [
+              "Django",
+              "HTMX",
+              "Celery"
+            ]
+          },
+          {
+            "text": "Configured Nginx and automated backups for the hosted PostgreSQL database.",
+            "skills": [
+              "Nginx",
+              "PostgreSQL"
+            ]
+          },
+          {
+            "text": "Ran accessibility checks with axe-core and handed over administrator documentation to the charity.",
+            "skills": [
+              "axe-core"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Part-time Software Developer",
+        "company": "Bracken Row Studio Ltd",
+        "start": "2022-06",
+        "end": "2024-05",
+        "highlights": [
+          {
+            "text": "Maintained React components and resolved TypeScript errors in a customer portal.",
+            "skills": [
+              "React",
+              "TypeScript"
+            ]
+          },
+          {
+            "text": "Worked with designers to reproduce layout issues across browsers.",
+            "skills": []
+          },
+          {
+            "text": "Added regression tests using Playwright.",
+            "skills": [
+              "Playwright"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Web Developer Intern",
+        "company": "Mossbridge Creative Ltd",
+        "start": "2020-07",
+        "end": "2020-07",
+        "highlights": [
+          {
+            "text": "Updated HTML and CSS templates for a local event website.",
+            "skills": [
+              "HTML",
+              "CSS"
+            ]
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "B.Sc.",
+        "subject": "Computer Science",
+        "end": "2020"
+      }
+    ],
+    "other_skills": [
+      "Linux",
+      "Git",
+      "Figma",
+      "Django",
+      "HTMX",
+      "Celery",
+      "Nginx",
+      "PostgreSQL",
+      "axe-core"
+    ]
+  }
+}

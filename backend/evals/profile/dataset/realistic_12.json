@@ -1,0 +1,143 @@
+{
+  "id": "realistic_12",
+  "resume": "Isabel Hartley\nBerlin, Germany\nrealistic_12@example.com\n\nPROFILE\nLead project manager with experience coordinating cross-functional digital delivery teams and vendor rollouts.\n\nPROFESSIONAL EXPERIENCE\n\nLead Project Manager | Silver Alder Services GmbH\n01/2023 – Present\n• Coordinated a phased billing-system rollout across Finance, Operations and IT.\n• Maintained the programme backlog and dependency register in Jira and Confluence.\n• Prepared steering committee materials in PowerPoint covering scope, risks and delivery milestones.\n• Introduced a weekly review of unresolved dependencies and escalated delays to sponsors.\n• Maintained the project plan in Microsoft Project and reviewed vendor deliverables.\n• Supported a team of four project coordinators through regular planning reviews.\n• Selected project: Customer billing platform rollout (03/2023 – 12/2024).\n• Maintained the integrated release schedule in Microsoft Project and tracked cross-team dependencies in Jira.\n• Mapped approval workflows in Microsoft Visio and coordinated user acceptance testing with Finance.\n• Used Miro for remote planning workshops and maintained decision logs in Confluence.\n\nProject Manager | Fern Valley Consulting Ltd\n02/2019 – 12/2022\n• Managed implementation schedules for three customer onboarding projects.\n• Tracked budgets and change requests in Excel.\n• Used Trello to coordinate actions with external implementation partners.\n\nProject Coordinator | Fern Valley Consulting Ltd\n09/2016 – 01/2019\n• Prepared meeting minutes and maintained the action register in SharePoint.\n• Compiled weekly status updates and followed up on outstanding approvals.\n\nEDUCATION\nM.Sc. – Project Management | 2016\nB.A. – Business Administration | 2014\n\nTECHNICAL SKILLS & CERTIFICATIONS\nPMP, Microsoft Visio, Microsoft Project, Jira, Miro, Confluence\n\nLANGUAGES\nEnglish: native\nGerman: C1\n\nADDITIONAL INFORMATION\nPreferred locations: Berlin, Munich; willing to travel up to 20%.",
+  "expected": {
+    "languages": [
+      {
+        "code": "en",
+        "level": "native"
+      },
+      {
+        "code": "de",
+        "level": "fluent"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Lead Project Manager",
+        "company": "Silver Alder Services GmbH",
+        "start": "2023-01",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Coordinated a phased billing-system rollout across Finance, Operations and IT.",
+            "skills": []
+          },
+          {
+            "text": "Maintained the programme backlog and dependency register in Jira and Confluence.",
+            "skills": [
+              "Jira",
+              "Confluence"
+            ]
+          },
+          {
+            "text": "Prepared steering committee materials in PowerPoint covering scope, risks and delivery milestones.",
+            "skills": [
+              "Microsoft PowerPoint"
+            ]
+          },
+          {
+            "text": "Introduced a weekly review of unresolved dependencies and escalated delays to sponsors.",
+            "skills": []
+          },
+          {
+            "text": "Maintained the project plan in Microsoft Project and reviewed vendor deliverables.",
+            "skills": [
+              "Microsoft Project"
+            ]
+          },
+          {
+            "text": "Supported a team of four project coordinators through regular planning reviews.",
+            "skills": []
+          },
+          {
+            "text": "Selected project: Customer billing platform rollout (03/2023 – 12/2024).",
+            "skills": []
+          },
+          {
+            "text": "Maintained the integrated release schedule in Microsoft Project and tracked cross-team dependencies in Jira.",
+            "skills": [
+              "Microsoft Project",
+              "Jira"
+            ]
+          },
+          {
+            "text": "Mapped approval workflows in Microsoft Visio and coordinated user acceptance testing with Finance.",
+            "skills": [
+              "Microsoft Visio"
+            ]
+          },
+          {
+            "text": "Used Miro for remote planning workshops and maintained decision logs in Confluence.",
+            "skills": [
+              "Miro",
+              "Confluence"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Project Manager",
+        "company": "Fern Valley Consulting Ltd",
+        "start": "2019-02",
+        "end": "2022-12",
+        "highlights": [
+          {
+            "text": "Managed implementation schedules for three customer onboarding projects.",
+            "skills": []
+          },
+          {
+            "text": "Tracked budgets and change requests in Excel.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Used Trello to coordinate actions with external implementation partners.",
+            "skills": [
+              "Trello"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Project Coordinator",
+        "company": "Fern Valley Consulting Ltd",
+        "start": "2016-09",
+        "end": "2019-01",
+        "highlights": [
+          {
+            "text": "Prepared meeting minutes and maintained the action register in SharePoint.",
+            "skills": [
+              "Microsoft SharePoint"
+            ]
+          },
+          {
+            "text": "Compiled weekly status updates and followed up on outstanding approvals.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "M.Sc.",
+        "subject": "Project Management",
+        "end": "2016"
+      },
+      {
+        "degree": "B.A.",
+        "subject": "Business Administration",
+        "end": "2014"
+      }
+    ],
+    "other_skills": [
+      "Project Management Professional (PMP)",
+      "Microsoft Visio",
+      "Microsoft Project",
+      "Jira",
+      "Miro",
+      "Confluence"
+    ]
+  }
+}
