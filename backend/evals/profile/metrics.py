@@ -1,12 +1,37 @@
+"""
+Profile Agent evaluation metrics.
+
+| Metric | Scoring method |
+| --- | --- |
+| experience | Match records by title or company; average field-level exact matches. |
+| educations | Match records by degree or subject; average field-level exact matches. |
+| highlight_text | Average difflib similarity of highlights within matched experiences. |
+| highlight_skills | F1 score of normalized skills within matched highlights. |
+| exact_text | Fraction of extracted highlights copied exactly from resume lines. |
+| languages | F1 score of normalized language code and level pairs. |
+| other_skills | F1 score of normalized skill names. |
+| hallucination_count | Count unique values absent from both resume and ground truth. |
+| extraction | Check whether fields expected to contain data are non-empty. |
+| consistency | Compare repeated outputs regardless of list order. |
+
+Missing and extra records or highlights reduce the corresponding scores.
+Exact text is not evaluated when no highlights are extracted.
+"""
+
 import re
 from collections import Counter
 from difflib import SequenceMatcher
 
-from evals.profile.normalization import normalize_text
-
 FIELDS = ("experiences", "educations", "languages", "other_skills")
 EXPERIENCE = ("title", "company", "start", "end")
 EDUCATION = ("degree", "subject", "end")
+
+
+# Normalization
+def normalize_text(value: str | None) -> str | None:
+    if value is None:
+        return None
+    return " ".join(value.split()).casefold()
 
 
 # Shared Utilities
@@ -124,16 +149,21 @@ def evaluate_highlights(expected, actual, experience_pairs):
 
 
 # Group 4: Hallucination Evaluation (Skills, Company)
-def hallucination_count(resume, actual):
+def hallucination_count(resume, expected, actual):
+    def values(profile):
+        return (
+            [s for h in highlights(profile.experiences) for s in h.skills]
+            + profile.other_skills
+            + [e.company for e in profile.experiences if e.company is not None]
+        )
+
     source = normalize_text(resume)
-    values = [s for h in highlights(actual.experiences) for s in h.skills] + actual.other_skills
-    values += [e.company for e in actual.experiences if e.company is not None]
-    return len(
-        {
-            v
-            for v in map(normalize_text, values)
-            if not re.search(rf"(?<!\w){re.escape(v)}(?!\w)", source)
-        }
+    expected_values = set(map(normalize_text, values(expected)))
+    actual_values = set(map(normalize_text, values(actual)))
+
+    return sum(
+        v not in expected_values and not re.search(rf"(?<!\w){re.escape(v)}(?!\w)", source)
+        for v in actual_values
     )
 
 
@@ -176,7 +206,7 @@ def evaluate(resume, expected, actual):
         "other_skills": f1(
             len(other["correct"]), len(expected.other_skills) + len(actual.other_skills)
         ),
-        "hallucination_count": hallucination_count(resume, actual),
+        "hallucination_count": hallucination_count(resume, expected, actual),
         **extraction_score(expected, actual),
     }
     return scores, {"other_skills": other, "highlight_skills": details}

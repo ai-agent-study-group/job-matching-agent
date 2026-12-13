@@ -15,6 +15,7 @@ from evals.profile.metrics import (
     scalar_score,
     skills_diff,
 )
+from evals.profile.run import ACCURACY_METRICS, failed_run_scores
 
 
 def profile(experiences=(), skills=()):
@@ -77,7 +78,7 @@ def test_highlights():
     ],
 )
 def test_hallucination(source, skill, count):
-    assert hallucination_count(source, profile(skills=[skill])) == count
+    assert hallucination_count(source, profile(), profile(skills=[skill])) == count
 
 
 def test_languages():
@@ -93,3 +94,31 @@ def test_consistency():
     assert consistency_score([output(["a", "b"]), output(["b", "a"])]) == 1
     assert consistency_score([output(["a"]), output(["b"])]) == 0
     assert consistency_score([output([])]) is None
+
+
+def test_hallucination_expected_values():
+    expected = profile(skills=["Microsoft Excel"])
+    actual = profile(skills=["Microsoft Excel", "Tableau"])
+
+    assert hallucination_count("Built Excel trackers", expected, actual) == 1
+
+
+def test_hallucination_perfect_output():
+    expected = profile(skills=["Microsoft Excel"])
+
+    assert hallucination_count("Built Excel trackers", expected, expected) == 0
+
+
+def test_failed_run_scores():
+    expected = profile(
+        experiences=[experience("A")],
+        skills=["Python"],
+    )
+    scores = failed_run_scores(expected)
+
+    assert all(scores[k] == 0 for k in ACCURACY_METRICS)
+    assert scores["hallucination_count"] == 0
+    assert scores["experiences_extracted"] == 0
+    assert scores["other_skills_extracted"] == 0
+    assert scores["educations_extracted"] is None
+    assert scores["languages_extracted"] is None

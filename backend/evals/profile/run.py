@@ -33,6 +33,16 @@ def average(values):
     return mean(valid) if valid else None
 
 
+def failed_run_scores(expected):
+    scores = dict.fromkeys(ACCURACY_METRICS, 0.0)
+    scores["hallucination_count"] = 0
+
+    for field in FIELDS:
+        scores[f"{field}_extracted"] = 0.0 if getattr(expected, field) else None
+
+    return scores
+
+
 async def generate_outputs():
     agent = create_profile_agent(os.environ["LLM_MODEL"])
     OUTPUT_DIR.mkdir(exist_ok=True)
@@ -47,6 +57,10 @@ async def generate_outputs():
                 result = await agent.run(data["resume"])
             except UnexpectedModelBehavior as exc:
                 print(f"FAILED: {exc} | Reason: {exc.__cause__}")
+                output_path.write_text(
+                    json.dumps({"error": str(exc)}, indent=2),
+                    encoding="utf-8",
+                )
                 continue
             output_path.write_text(result.output.model_dump_json(indent=2), encoding="utf-8")
 
@@ -57,7 +71,7 @@ def main():
     if parser.parse_args().generate:
         asyncio.run(generate_outputs())
 
-    results, all_scores, missing = [], [], []
+    results, all_scores, missing, failed = [], [], [], []
     paths = sorted(DATASET_DIR.glob("*.json"))
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -68,7 +82,15 @@ def main():
             if not output_path.exists():
                 missing.append(output_path.name)
                 continue
-            actual = Profile.model_validate_json(output_path.read_text(encoding="utf-8"))
+            output = json.loads(output_path.read_text(encoding="utf-8"))
+            if "error" in output:
+                failed.append(output_path.name)
+                scores = failed_run_scores(expected)
+                all_scores.append(scores)
+                runs.append({"run": run, "error": output["error"], "scores": scores})
+                continue
+
+            actual = Profile.model_validate(output)
             scores, diff = evaluate(data["resume"], expected, actual)
             outputs.append(actual)
             all_scores.append(scores)
@@ -86,7 +108,13 @@ def main():
                 "case": path.stem,
                 "expected": expected.model_dump(mode="json"),
                 "runs": runs,
-                "consistency": consistency_score(outputs) if len(outputs) == RUNS else None,
+                "consistency": (
+                    consistency_score(outputs)
+                    if len(outputs) == RUNS
+                    else 0.0
+                    if len(runs) == RUNS
+                    else None
+                ),
             }
         )
     if not all_scores:
@@ -96,7 +124,7 @@ def main():
     summary = {k: average(s[k] for s in all_scores) for k in all_scores[0]}
     summary["hallucination_count"] = sum(s["hallucination_count"] for s in all_scores)
     summary["consistency"] = average(r["consistency"] for r in results)
-    summary["output_availability"] = len(all_scores) / (len(paths) * RUNS)
+    summary["output_availability"] = (len(all_scores) - len(failed)) / (len(paths) * RUNS)
     summary["overall_score"] = average(summary[k] for k in ACCURACY_METRICS)
     summary["exact_text_evaluated_runs"] = sum(s["exact_text"] is not None for s in all_scores)
     for field in FIELDS:
@@ -105,6 +133,8 @@ def main():
 
     report = {
         "total_runs": len(all_scores),
+        "successful_runs": len(all_scores) - len(failed),
+        "failed_runs": failed,
         "missing_runs": missing,
         "summary": summary,
         "results": results,
@@ -113,7 +143,10 @@ def main():
     result_path = RESULT_DIR / f"{datetime.now():%Y%m%d_%H%M%S}.json"
     result_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nSUMMARY\n{json.dumps(summary, indent=2)}")
-    print(f"Evaluated runs: {len(all_scores)} | Missing runs: {len(missing)}")
+    print(
+        f"Evaluated runs: {len(all_scores)} | "
+        f"Failed runs: {len(failed)} | Missing runs: {len(missing)}"
+    )
     print(f"Saved: {result_path}")
 
 
