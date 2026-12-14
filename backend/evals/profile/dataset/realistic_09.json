@@ -1,0 +1,128 @@
+{
+  "id": "realistic_09",
+  "resume": "Dr. Felix Tannberg\nPotsdam, Germany\nrealistic_09@example.com\n\nPROFILE\nResearch scientist specializing in quantitative ecology and reproducible data analysis, with an interest in applied research projects.\n\nPROFESSIONAL EXPERIENCE\n\nResearch Scientist | Institute for Landscape Dynamics\n09/2022 – Present\n• Analyzed multi-year vegetation data in R and documented the statistical models.\n• Processed spatial data in QGIS and checked coordinate reference systems.\n• Created reproducible reports using Quarto and Git.\n• Coordinated quality checks on data collected by field teams.\n• Supported the preparation of manuscripts and project reports.\n• Selected project: Regional vegetation monitoring study (04/2023 – 10/2025).\n• Modelled species occurrence using the R packages lme4 and terra.\n• Automated preprocessing of satellite imagery with Python, Rasterio and GeoPandas.\n• Archived reproducible analysis scripts and data dictionaries using Zenodo.\n\nDoctoral Researcher | Centre for Environmental Research\n10/2018 – 08/2022\n• Developed analyses for experimental series using Python and NumPy.\n• Maintained metadata and sample lists in Excel.\n• Supervised student assistants during the field season.\n\nEDUCATION\nDr. rer. nat. – Ecology | 2022\nM.Sc. – Biology | 2018\n\nSKILLS & CERTIFICATIONS\nLaTeX, Linux, PostGIS, R, lme4, terra, Python, Rasterio, GeoPandas, Zenodo\n\nLANGUAGES\nGerman: Native\nEnglish: C1\n\nADDITIONAL INFORMATION\nWilling to travel for work; preferred locations: Potsdam or Berlin.",
+  "expected": {
+    "languages": [
+      {
+        "code": "de",
+        "level": "native"
+      },
+      {
+        "code": "en",
+        "level": "fluent"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Research Scientist",
+        "company": "Institute for Landscape Dynamics",
+        "start": "2022-09",
+        "end": null,
+        "highlights": [
+          {
+            "text": "Analyzed multi-year vegetation data in R and documented the statistical models.",
+            "skills": [
+              "R"
+            ]
+          },
+          {
+            "text": "Processed spatial data in QGIS and checked coordinate reference systems.",
+            "skills": [
+              "QGIS"
+            ]
+          },
+          {
+            "text": "Created reproducible reports using Quarto and Git.",
+            "skills": [
+              "Quarto",
+              "Git"
+            ]
+          },
+          {
+            "text": "Coordinated quality checks on data collected by field teams.",
+            "skills": []
+          },
+          {
+            "text": "Supported the preparation of manuscripts and project reports.",
+            "skills": []
+          },
+          {
+            "text": "Selected project: Regional vegetation monitoring study (04/2023 – 10/2025).",
+            "skills": []
+          },
+          {
+            "text": "Modelled species occurrence using the R packages lme4 and terra.",
+            "skills": [
+              "R",
+              "lme4",
+              "terra"
+            ]
+          },
+          {
+            "text": "Automated preprocessing of satellite imagery with Python, Rasterio and GeoPandas.",
+            "skills": [
+              "Python",
+              "Rasterio",
+              "GeoPandas"
+            ]
+          },
+          {
+            "text": "Archived reproducible analysis scripts and data dictionaries using Zenodo.",
+            "skills": [
+              "Zenodo"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Doctoral Researcher",
+        "company": "Centre for Environmental Research",
+        "start": "2018-10",
+        "end": "2022-08",
+        "highlights": [
+          {
+            "text": "Developed analyses for experimental series using Python and NumPy.",
+            "skills": [
+              "Python",
+              "NumPy"
+            ]
+          },
+          {
+            "text": "Maintained metadata and sample lists in Excel.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Supervised student assistants during the field season.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "Dr. rer. nat.",
+        "subject": "Ecology",
+        "end": "2022"
+      },
+      {
+        "degree": "M.Sc.",
+        "subject": "Biology",
+        "end": "2018"
+      }
+    ],
+    "other_skills": [
+      "LaTeX",
+      "Linux",
+      "PostGIS",
+      "R",
+      "lme4",
+      "terra",
+      "Python",
+      "Rasterio",
+      "GeoPandas",
+      "Zenodo"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "realistic_07",
+  "resume": "Jiwoo Han\nDaejeon, South Korea\nrealistic_07@example.com\n\nPROFILE\nFinal-year statistics student interested in organizing experimental data and automating analysis. Experienced in data quality checks through undergraduate research.\n\nPROFESSIONAL EXPERIENCE\n\nJunior Data Analyst Intern | Eunha Research\n07/2026 – 09/2026\n• Checked survey responses for missing values using Python and pandas.\n• Calculated descriptive statistics by group in R and shared the results with researchers.\n• Documented codebook errors identified during data collection.\n\nUndergraduate Research Assistant | Applied Statistics Laboratory, Daejeon Research University\n03/2025 – 12/2025\n• Organized experimental records in Excel and checked for duplicate entries.\n• Documented analysis steps and charts in Jupyter Notebook.\n\nPERSONAL PROJECTS\nPublic bicycle usage dashboard (personal project) | 01/2026 – 05/2026\n• Cleaned public bicycle trip records using Python and pandas and stored the results in DuckDB.\n• Used Tableau to visualize hourly demand and seasonal patterns across districts.\n• Published the analysis notebook and reproducibility instructions on GitHub.\n\nEDUCATION\nBachelor’s degree – Statistics | 02/2027\n\nSKILLS & CERTIFICATIONS\nSQL, Tableau, Git, Python, pandas, DuckDB, GitHub\n\nLANGUAGES\nKorean: Native\nEnglish: B2\n\nADDITIONAL INFORMATION\nPreferred locations: Seoul or Daejeon. Available from March 2027.",
+  "expected": {
+    "languages": [
+      {
+        "code": "ko",
+        "level": "native"
+      },
+      {
+        "code": "en",
+        "level": "good"
+      }
+    ],
+    "experiences": [
+      {
+        "title": "Junior Data Analyst Intern",
+        "company": "Eunha Research",
+        "start": "2026-07",
+        "end": "2026-09",
+        "highlights": [
+          {
+            "text": "Checked survey responses for missing values using Python and pandas.",
+            "skills": [
+              "Python",
+              "pandas"
+            ]
+          },
+          {
+            "text": "Calculated descriptive statistics by group in R and shared the results with researchers.",
+            "skills": [
+              "R"
+            ]
+          },
+          {
+            "text": "Documented codebook errors identified during data collection.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "title": "Undergraduate Research Assistant",
+        "company": "Applied Statistics Laboratory, Daejeon Research University",
+        "start": "2025-03",
+        "end": "2025-12",
+        "highlights": [
+          {
+            "text": "Organized experimental records in Excel and checked for duplicate entries.",
+            "skills": [
+              "Microsoft Excel"
+            ]
+          },
+          {
+            "text": "Documented analysis steps and charts in Jupyter Notebook.",
+            "skills": [
+              "Jupyter Notebook"
+            ]
+          }
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "degree": "Bachelor’s degree",
+        "subject": "Statistics",
+        "end": "2027-02"
+      }
+    ],
+    "other_skills": [
+      "SQL",
+      "Tableau",
+      "Git",
+      "Python",
+      "pandas",
+      "DuckDB",
+      "GitHub"
+    ]
+  }
+}
