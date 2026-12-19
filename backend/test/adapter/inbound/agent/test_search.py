@@ -1,8 +1,10 @@
 from types import SimpleNamespace
 
+from fastmcp import FastMCP
+from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.messages import ModelResponse, ToolReturnPart
 
-from adapter.inbound.agent.search import extract_jobs
+from adapter.inbound.agent.search import create_search_agent, extract_jobs
 
 
 def test_extract_jobs():
@@ -35,3 +37,9 @@ def test_extract_jobs():
     assert len(jobs) == 1
     assert jobs[0].title == "Data Analyst"
     assert jobs[0].source == "arbeitsagentur"
+
+
+def test_search_agent_is_named():
+    # Logfire에서 agent별로 나눠 보는 이름 ("search run")
+    agent = create_search_agent("test", MCPToolset(FastMCP("jobs")))
+    assert agent.name == "search"

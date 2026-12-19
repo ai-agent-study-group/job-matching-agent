@@ -25,3 +25,8 @@ def test_matching_agent_returns_requirement_match():
     assert isinstance(result.output, RequirementMatch)
     assert result.output.verdict == "met"
     assert result.output.evidence == evidence
+
+
+def test_matching_agent_is_named():
+    # Logfire에서 agent별로 나눠 보는 이름 ("matching run")
+    assert create_matching_agent("test").name == "matching"

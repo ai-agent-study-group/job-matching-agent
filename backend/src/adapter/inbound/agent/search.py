@@ -37,6 +37,8 @@ def create_search_agent(
     """Create a search agent connected to MCP tools."""
     return Agent(
         model,
+        # Logfire 기록에 "search run"으로 찍히는 이름
+        name="search",
         toolsets=[mcp_toolset.filtered(lambda ctx, tool: tool.name != "get_job")],
         instructions=SEARCH_PROMPT,
         output_type=str,

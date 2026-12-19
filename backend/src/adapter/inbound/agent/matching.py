@@ -22,6 +22,8 @@ a specific skill from overall career length.
 def create_matching_agent(model: str | Model) -> Agent[None, RequirementMatch]:
     return Agent(
         model,
+        # Logfire 기록에 "matching run"으로 찍히는 이름
+        name="matching",
         output_type=RequirementMatch,
         instructions=MATCHING_INSTRUCTIONS,
     )

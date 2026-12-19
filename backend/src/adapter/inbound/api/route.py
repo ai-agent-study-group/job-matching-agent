@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+import logfire
 from fastapi import APIRouter, Depends, File, Request
 from pydantic_ai.exceptions import AgentRunError
 
@@ -46,7 +47,15 @@ async def profile(body: Annotated[ProfileRequestDTO, File()], request: Request) 
         result = await request.app.state.profile_agent.run(text)
     except AgentRunError as e:
         raise agent_error(e, "Profile extraction failed") from e
-    return result.output
+    profile = result.output
+    # 값은 개인정보라 개수만 남김. 개수가 0이면 추출이 비었다는 신호
+    logfire.info(
+        "profile result: {job_titles} job titles, {experiences} experiences, {other_skills} skills",
+        job_titles=len(profile.job_titles),
+        experiences=len(profile.experiences),
+        other_skills=len(profile.other_skills),
+    )
+    return profile
 
 
 @router.post(
