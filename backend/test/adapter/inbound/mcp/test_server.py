@@ -6,6 +6,7 @@ Logfire에 남는 도구 호출 기록은 capfire(Logfire 테스트 도구)로 �
 """
 
 import asyncio
+from hashlib import sha256
 
 import logfire
 import pytest
@@ -333,3 +334,50 @@ def test_list_sources_restarts_numbers_in_one_conversation(capfire):
     spans = tool_call_spans(capfire)
     assert [s["attributes"]["number"] for s in spans] == [1, 2, 1, 2]
     assert {s["attributes"]["conversation"] for s in spans} == {"v1.conversation"}
+
+
+def test_tool_call_logs_header_names_with_hashed_values(capfire, monkeypatch):
+    """요청 헤더는 이름과 값의 해시만 남고 값은 남지 않는다.
+
+    목적: claude.ai가 질문마다 바뀌는 헤더를 보내는지, 값을 남기지 않고 요청끼리 비교함.
+    기대 결과: headers가 {"x-request-id": 해시 8자리}이고 원래 값 req-001은 없음.
+    """
+    monkeypatch.setattr(middleware, "get_http_headers", lambda: {"x-request-id": "req-001"})
+    run(lambda client: client.call_tool("list_sources", {}))
+
+    headers = tool_call_span(capfire)["attributes"]["headers"]
+    assert headers == {"x-request-id": sha256(b"req-001").hexdigest()[:8]}
+    assert "req-001" not in str(headers)
+
+
+def test_discover_from_the_caller_starts_a_new_question(capfire, monkeypatch):
+    """같은 사람이 연결을 새로 열면(discover), 같은 대화라도 다음 도구 호출부터 번호를 처음부터 센다.
+
+    목적: claude.ai는 질문마다 연결을 새로 열며 discover를 먼저 보내서, 이 요청으로 질문을 나눔.
+    첫 도구 호출 직후 앱이 보내는 tools/list로는 번호를 되돌리지 않음.
+    기대 결과: 번호가 1, 2, 1이고, discover와 tools/list 요청이 부른 사람과 함께 남음.
+    """
+    token = AccessToken(token="t", client_id="claude", scopes=[], claims={"sub": "user_01"})
+    monkeypatch.setattr(middleware, "get_access_token", lambda: token)
+    meta = {"com.anthropic/session": "v1.conversation"}
+    usage = {"source": "fake"}
+
+    async def main():
+        server = create_server(
+            RegistryService([JobService(FakeSource()), JobService(OtherSource())])
+        )
+        # 첫 질문: 테스트 클라이언트는 첫 도구 호출 직후 tools/list를 보냄
+        async with Client(server) as client:
+            await client.call_tool("get_usage", usage, meta=meta)
+            await client.call_tool("get_usage", usage, meta=meta)
+        # 같은 대화의 다음 질문: 연결을 새로 열어 discover부터 보냄
+        async with Client(server) as client:
+            await client.call_tool("get_usage", usage, meta=meta)
+
+    asyncio.run(main())
+
+    assert [s["attributes"]["number"] for s in tool_call_spans(capfire)] == [1, 2, 1]
+    spans = capfire.exporter.exported_spans_as_dict(parse_json_attributes=True)
+    requests = [s["attributes"] for s in spans if s["name"] == "MCP {method}"]
+    assert {r["method"] for r in requests} == {"server/discover", "tools/list"}
+    assert {r["user"] for r in requests} == {"user_01"}
