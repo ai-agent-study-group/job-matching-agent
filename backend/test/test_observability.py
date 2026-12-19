@@ -1,3 +1,4 @@
+import re
 from unittest.mock import Mock
 
 from fastapi import FastAPI
@@ -38,3 +39,17 @@ def test_fastapi_instrumentation_drops_parsed_request_arguments(monkeypatch):
 
     mapper = instrument.call_args.kwargs["request_attributes_mapper"]
     assert mapper(Mock(), {"values": {"body": {"resume_text": "private"}}}) == {}
+
+
+def test_fastapi_instrumentation_skips_only_the_mcp_endpoint(monkeypatch):
+    instrument = Mock()
+    monkeypatch.setattr(observability.logfire, "instrument_fastapi", instrument)
+
+    observability.instrument_fastapi(FastAPI())
+
+    pattern = instrument.call_args.kwargs["excluded_urls"]
+    assert re.search(pattern, "https://api.example.com/mcp")
+    assert not re.search(
+        pattern, "https://api.example.com/.well-known/oauth-protected-resource/mcp"
+    )
+    assert not re.search(pattern, "https://api.example.com/api/search")

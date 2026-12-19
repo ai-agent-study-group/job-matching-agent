@@ -44,4 +44,7 @@ def instrument_fastapi(app: FastAPI) -> None:
     logfire.instrument_fastapi(
         app,
         request_attributes_mapper=_without_request_arguments,
+        # /mcp는 도구 호출마다 POST 요청이 와서 빈 줄만 쌓임. 도구 호출은 MCP 미들웨어가 대화별로 남김.
+        # 주소 끝이 정확히 /mcp인 요청만 뺌 (/.well-known/oauth-protected-resource/mcp는 남김)
+        excluded_urls=r"://[^/]+/mcp$",
     )

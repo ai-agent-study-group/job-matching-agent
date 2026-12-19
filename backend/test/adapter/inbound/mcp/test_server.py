@@ -6,7 +6,6 @@ Logfire에 남는 도구 호출 기록은 capfire(Logfire 테스트 도구)로 �
 """
 
 import asyncio
-from hashlib import sha256
 
 import logfire
 import pytest
@@ -287,97 +286,78 @@ def test_tool_call_is_logged_with_caller_and_app(capfire, monkeypatch):
     assert attributes["app"] == "Anthropic/ClaudeAI"
 
 
-def test_tool_calls_in_one_request_get_number_and_attempt(capfire):
-    """요청 하나 안의 도구 호출에 호출 번호와 도구별 시도 횟수가 붙고, 줄 문장에 결과가 보인다.
-
-    목적: 검색 agent가 거절된 검색을 고쳐 다시 부른 흐름을 목록에서 바로 보게 함.
-    기대 결과: #1 list_sources → 2개, #2 search_jobs 1번째 시도 → 오류, #3 search_jobs 2번째 시도 → 1개.
-    다음 요청은 #1부터 다시 셈.
-    """
-    rejected = {"source": "fake", "params": {"kw": ["AI Engineer"]}}
-    fixed = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
-
-    async def calls(client):
-        # /api/search 요청 하나처럼 같은 trace 안에서 부름
-        with logfire.span("request"):
-            await client.call_tool("list_sources", {})
-            await client.call_tool("search_jobs", rejected, raise_on_error=False)
-            await client.call_tool("search_jobs", fixed)
-        with logfire.span("next request"):
-            await client.call_tool("search_jobs", fixed)
-
-    run(calls)
-
-    titles = [s["attributes"]["logfire.msg"] for s in tool_call_spans(capfire)]
-    assert titles[0] == "MCP tool call #1 list_sources 1번째 시도 → 2개"
-    assert titles[1].startswith("MCP tool call #2 search_jobs 1번째 시도 → 오류:")
-    assert titles[2] == "MCP tool call #3 search_jobs 2번째 시도 → 1개"
-    assert titles[3] == "MCP tool call #1 search_jobs 1번째 시도 → 1개"
-
-
-def test_list_sources_restarts_numbers_in_one_conversation(capfire):
-    """claude.ai 대화 번호가 같으면 요청이 달라도 번호가 이어지고, list_sources에서 처음부터 다시 센다.
-
-    목적: claude.ai는 도구마다 요청을 따로 보내서, 대화 번호와 list_sources로 대답을 나눔.
-    기대 결과: 번호가 1, 2, 1, 2이고 모든 span에 대화 번호가 남음.
-    """
-    meta = {"com.anthropic/session": "v1.conversation"}
-    answer = [("list_sources", {}), ("get_usage", {"source": "fake"})]
-
-    async def calls(client):
-        # 같은 대화에서 대답 두 번
-        for tool, args in answer + answer:
-            await client.call_tool(tool, args, meta=meta)
-
-    run(calls)
-
-    spans = tool_call_spans(capfire)
-    assert [s["attributes"]["number"] for s in spans] == [1, 2, 1, 2]
-    assert {s["attributes"]["conversation"] for s in spans} == {"v1.conversation"}
-
-
-def test_tool_call_logs_header_names_with_hashed_values(capfire, monkeypatch):
-    """요청 헤더는 이름과 값의 해시만 남고 값은 남지 않는다.
-
-    목적: claude.ai가 질문마다 바뀌는 헤더를 보내는지, 값을 남기지 않고 요청끼리 비교함.
-    기대 결과: headers가 {"x-request-id": 해시 8자리}이고 원래 값 req-001은 없음.
-    """
-    monkeypatch.setattr(middleware, "get_http_headers", lambda: {"x-request-id": "req-001"})
-    run(lambda client: client.call_tool("list_sources", {}))
-
-    headers = tool_call_span(capfire)["attributes"]["headers"]
-    assert headers == {"x-request-id": sha256(b"req-001").hexdigest()[:8]}
-    assert "req-001" not in str(headers)
-
-
-def test_discover_from_the_caller_starts_a_new_question(capfire, monkeypatch):
-    """같은 사람이 연결을 새로 열면(discover), 같은 대화라도 다음 도구 호출부터 번호를 처음부터 센다.
-
-    목적: claude.ai는 질문마다 연결을 새로 열며 discover를 먼저 보내서, 이 요청으로 질문을 나눔.
-    첫 도구 호출 직후 앱이 보내는 tools/list로는 번호를 되돌리지 않음.
-    기대 결과: 번호가 1, 2, 1이고, discover와 tools/list 요청이 부른 사람과 함께 남음.
-    """
-    token = AccessToken(token="t", client_id="claude", scopes=[], claims={"sub": "user_01"})
-    monkeypatch.setattr(middleware, "get_access_token", lambda: token)
-    meta = {"com.anthropic/session": "v1.conversation"}
-    usage = {"source": "fake"}
-
-    async def main():
-        server = create_server(
-            RegistryService([JobService(FakeSource()), JobService(OtherSource())])
-        )
-        # 첫 질문: 테스트 클라이언트는 첫 도구 호출 직후 tools/list를 보냄
-        async with Client(server) as client:
-            await client.call_tool("get_usage", usage, meta=meta)
-            await client.call_tool("get_usage", usage, meta=meta)
-        # 같은 대화의 다음 질문: 연결을 새로 열어 discover부터 보냄
-        async with Client(server) as client:
-            await client.call_tool("get_usage", usage, meta=meta)
-
-    asyncio.run(main())
-
-    assert [s["attributes"]["number"] for s in tool_call_spans(capfire)] == [1, 2, 1]
+def spans_named(capfire, name):
+    """Logfire에 남은 span 중 이름(제목 틀)이 name인 것 전부. 만든 순서대로."""
     spans = capfire.exporter.exported_spans_as_dict(parse_json_attributes=True)
-    requests = [s["attributes"] for s in spans if s["name"] == "MCP {method}"]
-    assert {r["method"] for r in requests} == {"server/discover", "tools/list"}
-    assert {r["user"] for r in requests} == {"user_01"}
+    return sorted([s for s in spans if s["name"] == name], key=lambda s: s["start_time"])
+
+
+def parent_of(span):
+    """span이 붙은 부모 줄의 id. 맨 위 줄이면 None."""
+    return span["parent"]["span_id"] if span["parent"] else None
+
+
+def test_conversation_calls_are_grouped_by_conversation_and_tool(capfire):
+    """claude.ai 대화의 도구 호출은 요청이 달라도 대화 줄 → 도구 묶음 줄 → 도구 호출 줄로 붙는다.
+
+    목적: claude.ai는 도구 호출마다 요청을 따로 보내서, 대화 번호로 한 대화의 흐름을 모아 보게 함.
+    기대 결과: 대화 줄은 맨 위 줄 하나. 연달아 부른 같은 도구는 한 묶음이고, 도구가 바뀌면 새 묶음.
+    도구 호출 줄 제목에 결과 수나 오류가 보임.
+    """
+    meta = {"com.anthropic/session": "v1.conversation"}
+    calls = [
+        ("list_sources", {}),
+        ("search_jobs", {"source": "fake", "params": {"kw": ["AI Engineer"]}}),
+        ("search_jobs", {"source": "fake", "params": {"keywords": ["AI Engineer"]}}),
+        ("get_job", {"source": "fake", "posting_id": "1"}),
+        ("search_jobs", {"source": "fake", "params": {"keywords": ["AI Engineer"]}}),
+    ]
+
+    async def main(client):
+        for tool, args in calls:
+            # 요청마다 따로 오는 것처럼 바깥 줄을 하나씩 둠
+            with logfire.span("POST /mcp"):
+                await client.call_tool(tool, args, meta=meta, raise_on_error=False)
+
+    run(main)
+
+    [conversation] = spans_named(capfire, "MCP conversation {conversation}")
+    groups = spans_named(capfire, "{tool}")
+    tool_calls = spans_named(capfire, "MCP tool call {tool}")
+    assert parent_of(conversation) is None
+    assert [g["attributes"]["tool"] for g in groups] == [
+        "list_sources",
+        "search_jobs",
+        "get_job",
+        "search_jobs",
+    ]
+    assert {parent_of(g) for g in groups} == {conversation["context"]["span_id"]}
+    group_ids = [g["context"]["span_id"] for g in groups]
+    assert [parent_of(c) for c in tool_calls] == [group_ids[i] for i in (0, 1, 1, 2, 3)]
+    titles = [c["attributes"]["logfire.msg"] for c in tool_calls]
+    assert titles[0] == "list_sources → 2개"
+    assert titles[1].startswith("search_jobs → 오류:")
+    assert titles[2:] == ["search_jobs → 1개", "get_job", "search_jobs → 1개"]
+
+
+def test_calls_without_conversation_stay_under_the_request(capfire):
+    """대화 번호가 없는 호출(검색 agent)은 지금 요청 아래에 붙고 대화 줄을 만들지 않는다.
+
+    목적: JMA 앱의 검색은 요청 하나 안에서 agent가 도구를 불러서, 그 요청 아래에서 흐름을 봄.
+    기대 결과: 도구 호출 줄 둘 다 요청 줄과 같은 trace이고, 대화 줄과 도구 묶음 줄은 없음.
+    테스트에서는 fastmcp 중간 줄이 꺼져 있지 않아 그 줄이 부모가 되므로, 부모 대신 trace를 비교함.
+    """
+
+    async def main(client):
+        with logfire.span("search request"):
+            await client.call_tool("list_sources", {})
+            await client.call_tool("get_usage", {"source": "fake"})
+
+    run(main)
+
+    [request] = spans_named(capfire, "search request")
+    tool_calls = spans_named(capfire, "MCP tool call {tool}")
+    trace = request["context"]["trace_id"]
+    assert [c["context"]["trace_id"] for c in tool_calls] == [trace, trace]
+    assert spans_named(capfire, "MCP conversation {conversation}") == []
+    assert spans_named(capfire, "{tool}") == []

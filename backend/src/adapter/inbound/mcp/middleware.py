@@ -1,109 +1,109 @@
-"""MCP 도구 호출 기록: 도구 호출마다 Logfire span 하나."""
+"""MCP 도구 호출 기록: 도구 호출마다 Logfire span 하나. claude.ai 호출은 대화별로 묶음."""
 
-from collections import Counter
-from hashlib import sha256
+from contextlib import nullcontext
+from dataclasses import dataclass
 from typing import Any
 
 import logfire
-from fastmcp.server.dependencies import get_access_token, get_http_headers
+from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
-from opentelemetry import trace
+from logfire.propagate import ContextCarrier, attach_context
 
-# 호출 번호를 세는 묶음을 최근 1000개까지만 기억. 넘으면 가장 오래된 묶음부터 지움
-MAX_GROUPS = 1000
+# 대화를 최근 1000개까지만 기억. 넘으면 가장 오래된 대화부터 지움
+MAX_CONVERSATIONS = 1000
 
 # claude.ai가 _meta에 넣어 보내는 대화 번호 (Anthropic 전용 항목)
 CONVERSATION_KEY = "com.anthropic/session"
 
 
+@dataclass
+class _Conversation:
+    """대화 줄의 위치와, 그 아래에서 마지막으로 연 도구 묶음 줄."""
+
+    row: ContextCarrier
+    tool: str | None = None
+    group: ContextCarrier | None = None
+
+
 class ToolCallLogging(Middleware):
-    """도구 이름, 넘긴 값, 부른 사람, 앱, 대화 번호, 결과 수, 호출 번호, 시도 횟수를 남기는 미들웨어.
+    """도구 이름, 넘긴 값, 부른 사람, 앱, 대화 번호, 결과 수를 남기는 미들웨어.
 
     claude.ai 같은 외부 앱의 호출과 검색 agent가 서버 안에서 부르는 호출이 모두 지나감.
     도구가 오류를 내면 span에 그 오류가 같이 남음.
     """
 
     def __init__(self) -> None:
-        # 묶음마다 도구별 호출 수. 묶음은 claude.ai 대화 번호, 없으면 요청 하나(trace)
-        self._calls: dict[str, Counter[str]] = {}
-        # 새 질문을 시작한 사람(sub). 다음 도구 호출에서 번호를 처음부터 다시 셈
-        self._new_question: set[str] = set()
-
-    async def on_discover(self, context: MiddlewareContext, call_next: CallNext) -> Any:
-        # claude.ai는 질문마다 연결을 새로 열며 discover를 먼저 보냄. 다음 도구 호출부터 새 질문
-        user = _log_request(context)
-        if user:
-            self._new_question.add(user)
-        return await call_next(context)
-
-    async def on_list_tools(self, context: MiddlewareContext, call_next: CallNext) -> Any:
-        # 앱이 첫 도구 호출 직후에도 보내는 요청이라 질문 시작으로 보지 않고 기록만 함
-        _log_request(context)
-        return await call_next(context)
+        # 대화 번호별 대화 줄과 마지막 도구 묶음 줄
+        self._conversations: dict[str, _Conversation] = {}
 
     async def on_call_tool(self, context: MiddlewareContext, call_next: CallNext) -> ToolResult:
         tool = context.message.name
         meta = _meta(context)
         user = _user()
+        app = _app(meta)
         conversation = meta.get(CONVERSATION_KEY)
-        number, attempt = self._count(conversation, user, tool)
-        with logfire.span(
-            "MCP tool call {tool}",
-            tool=tool,
-            arguments=context.message.arguments,
-            user=user,
-            app=_app(meta),
-            # 이름에 session이 들어가면 Logfire가 값을 가려서 conversation으로 남김
-            conversation=conversation,
-            number=number,
-            attempt=attempt,
-            headers=_header_hashes(),
-        ) as span:
-            # 목록에서 줄을 펼치지 않아도 번호, 시도 횟수, 결과가 보이게 줄 문장을 바꿈
-            title = f"MCP tool call #{number} {tool} {attempt}번째 시도"
+        # claude.ai는 도구 호출마다 요청을 따로 보내서, 대화 줄 아래 도구 묶음 줄에 붙임.
+        # 대화 번호가 없는 검색 agent 호출은 지금 요청(검색 요청) 아래에 그대로 붙음
+        parent = (
+            attach_context(self._group(conversation, tool, user, app))
+            if conversation
+            else nullcontext()
+        )
+        with (
+            parent,
+            logfire.span(
+                "MCP tool call {tool}",
+                tool=tool,
+                arguments=context.message.arguments,
+                user=user,
+                app=app,
+                # 이름에 session이 들어가면 Logfire가 값을 가려서 conversation으로 남김
+                conversation=conversation,
+            ) as span,
+        ):
+            # 목록에서 줄을 펼치지 않아도 결과 수나 오류가 보이게 줄 문장을 바꿈
+            span.message = tool
             try:
                 result = await call_next(context)
             except Exception as error:
-                span.message = f"{title} → 오류: {error}"
+                span.message = f"{tool} → 오류: {error}"
                 raise
             # 목록을 돌려주는 도구(list_sources, search_jobs)만 {"result": [...]} 모양이라 개수를 셈
             found = (result.structured_content or {}).get("result")
             if isinstance(found, list):
                 span.set_attribute("result_count", len(found))
-                title = f"{title} → {len(found)}개"
-            span.message = title
+                span.message = f"{tool} → {len(found)}개"
             return result
 
-    def _count(self, conversation: str | None, user: str | None, tool: str) -> tuple[int, int]:
-        """이 호출의 번호(묶음 안 몇 번째)와 시도 횟수(같은 도구 몇 번째)."""
-        group = conversation or format(trace.get_current_span().get_span_context().trace_id, "032x")
-        new_question = user in self._new_question
-        self._new_question.discard(user)
-        # 새 질문이거나 list_sources(대답의 첫 호출)면 번호를 처음부터 다시 셈
-        if new_question or tool == "list_sources" or group not in self._calls:
-            self._calls.pop(group, None)
-            self._calls[group] = Counter()
-            if len(self._calls) > MAX_GROUPS:
-                self._calls.pop(next(iter(self._calls)))
-        calls = self._calls[group]
-        calls[tool] += 1
-        return calls.total(), calls[tool]
+    def _group(
+        self, conversation: str, tool: str, user: str | None, app: str | None
+    ) -> ContextCarrier:
+        """이 호출을 붙일 도구 묶음 줄의 위치. 같은 대화에서 도구가 바뀌면 새 묶음 줄을 만듦."""
+        current = self._conversations.get(conversation)
+        if current is None:
+            # 대화 줄은 요청 아래가 아니라 맨 위 줄로 만듦
+            with attach_context({}):
+                row = _row(
+                    "MCP conversation {conversation}",
+                    conversation=conversation,
+                    user=user,
+                    app=app,
+                )
+            current = self._conversations[conversation] = _Conversation(row)
+            if len(self._conversations) > MAX_CONVERSATIONS:
+                self._conversations.pop(next(iter(self._conversations)))
+        if current.group is None or current.tool != tool:
+            with attach_context(current.row):
+                current.group = _row("{tool}", tool=tool)
+            current.tool = tool
+        return current.group
 
 
-def _log_request(context: MiddlewareContext) -> str | None:
-    """도구 호출이 아닌 요청(discover, tools/list)을 부른 사람, 앱, 대화 번호와 함께 남김. 부른 사람을 돌려줌."""
-    meta = _meta(context)
-    user = _user()
-    logfire.info(
-        "MCP {method}",
-        method=context.method,
-        user=user,
-        app=_app(meta),
-        conversation=meta.get(CONVERSATION_KEY),
-        headers=_header_hashes(),
-    )
-    return user
+def _row(template: str, **attributes: Any) -> ContextCarrier:
+    """제목 줄 하나를 남기고, 나중에 그 아래에 줄을 붙일 수 있게 위치를 돌려줌."""
+    with logfire.span(template, **attributes):
+        return logfire.get_context()
 
 
 def _meta(context: MiddlewareContext) -> dict[str, Any]:
@@ -121,14 +121,3 @@ def _user() -> str | None:
 def _app(meta: dict[str, Any]) -> str | None:
     """부른 앱: _meta의 앱 이름 (예: Anthropic/ClaudeAI)."""
     return (meta.get("io.modelcontextprotocol/clientInfo") or {}).get("name")
-
-
-def _header_hashes() -> dict[str, str]:
-    """임시: 요청 헤더 이름과 값의 해시 8자리. 질문마다 바뀌는 헤더가 있는지 확인한 뒤 지움.
-
-    값 대신 해시를 남겨 요청끼리 같은 값인지만 비교함. 로그인 토큰과 쿠키는 fastmcp가 빼고 돌려줌.
-    서버 안에서 부르는 호출(검색 agent)은 HTTP 요청이 없어 빈 dict.
-    """
-    return {
-        name: sha256(value.encode()).hexdigest()[:8] for name, value in get_http_headers().items()
-    }
