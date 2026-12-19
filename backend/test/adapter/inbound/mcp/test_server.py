@@ -7,9 +7,11 @@ Logfire에 남는 도구 호출 기록은 capfire(Logfire 테스트 도구)로 �
 
 import asyncio
 
+import logfire
 import pytest
 from fastmcp import Client
 from fastmcp.server.auth import AccessToken
+from mcp.types import Implementation
 from pydantic import BaseModel, ConfigDict
 
 from adapter.inbound.mcp import middleware
@@ -81,12 +83,12 @@ class OtherSource(FakeSource):
         return OTHER_POSTING
 
 
-def run(check):
+def run(check, client_info=None):
     """가짜 출처 두 개를 넣은 서버에 클라이언트를 붙여 check(client)를 돌린다."""
 
     async def main():
         registry = RegistryService([JobService(FakeSource()), JobService(OtherSource())])
-        async with Client(create_server(registry)) as client:
+        async with Client(create_server(registry), client_info=client_info) as client:
             return await check(client)
 
     return asyncio.run(main())
@@ -230,6 +232,13 @@ def tool_call_span(capfire):
     return span
 
 
+def tool_call_spans(capfire):
+    """Logfire에 남은 MCP 도구 호출 span 전부. 부른 순서대로."""
+    spans = capfire.exporter.exported_spans_as_dict(parse_json_attributes=True)
+    calls = [s for s in spans if s["name"] == "MCP tool call {tool}"]
+    return sorted(calls, key=lambda s: s["start_time"])
+
+
 def test_tool_call_is_logged_with_arguments_and_count(capfire):
     """도구 호출이 도구 이름, 넘긴 값, 결과 수와 함께 Logfire에 남는다.
 
@@ -261,16 +270,66 @@ def test_rejected_tool_call_is_logged_with_error(capfire):
     assert "kw" in error["attributes"]["exception.message"]
 
 
-def test_tool_call_is_logged_with_caller_from_login_token(capfire, monkeypatch):
-    """로그인 토큰이 있으면 부른 사람(토큰의 sub)과 앱(토큰의 client_id)이 같이 남는다.
+def test_tool_call_is_logged_with_caller_and_app(capfire, monkeypatch):
+    """부른 사람(로그인 토큰의 sub)과 앱(요청 _meta의 앱 이름)이 같이 남는다.
 
     목적: claude.ai에서 부른 호출을 사람별, 앱별로 나눠 보게 함.
-    기대 결과: span의 user가 user_01, app이 claude.
+    기대 결과: span의 user가 user_01, app이 Anthropic/ClaudeAI.
     """
     token = AccessToken(token="t", client_id="claude", scopes=[], claims={"sub": "user_01"})
     monkeypatch.setattr(middleware, "get_access_token", lambda: token)
-    run(lambda client: client.call_tool("list_sources", {}))
+    claude_ai = Implementation(name="Anthropic/ClaudeAI", version="1.0.0")
+    run(lambda client: client.call_tool("list_sources", {}), client_info=claude_ai)
 
     attributes = tool_call_span(capfire)["attributes"]
     assert attributes["user"] == "user_01"
-    assert attributes["app"] == "claude"
+    assert attributes["app"] == "Anthropic/ClaudeAI"
+
+
+def test_tool_calls_in_one_request_get_number_and_attempt(capfire):
+    """요청 하나 안의 도구 호출에 호출 번호와 도구별 시도 횟수가 붙고, 줄 문장에 결과가 보인다.
+
+    목적: 검색 agent가 거절된 검색을 고쳐 다시 부른 흐름을 목록에서 바로 보게 함.
+    기대 결과: #1 list_sources → 2개, #2 search_jobs 1번째 시도 → 오류, #3 search_jobs 2번째 시도 → 1개.
+    다음 요청은 #1부터 다시 셈.
+    """
+    rejected = {"source": "fake", "params": {"kw": ["AI Engineer"]}}
+    fixed = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
+
+    async def calls(client):
+        # /api/search 요청 하나처럼 같은 trace 안에서 부름
+        with logfire.span("request"):
+            await client.call_tool("list_sources", {})
+            await client.call_tool("search_jobs", rejected, raise_on_error=False)
+            await client.call_tool("search_jobs", fixed)
+        with logfire.span("next request"):
+            await client.call_tool("search_jobs", fixed)
+
+    run(calls)
+
+    titles = [s["attributes"]["logfire.msg"] for s in tool_call_spans(capfire)]
+    assert titles[0] == "MCP tool call #1 list_sources 1번째 시도 → 2개"
+    assert titles[1].startswith("MCP tool call #2 search_jobs 1번째 시도 → 오류:")
+    assert titles[2] == "MCP tool call #3 search_jobs 2번째 시도 → 1개"
+    assert titles[3] == "MCP tool call #1 search_jobs 1번째 시도 → 1개"
+
+
+def test_list_sources_restarts_numbers_in_one_conversation(capfire):
+    """claude.ai 대화 번호가 같으면 요청이 달라도 번호가 이어지고, list_sources에서 처음부터 다시 센다.
+
+    목적: claude.ai는 도구마다 요청을 따로 보내서, 대화 번호와 list_sources로 대답을 나눔.
+    기대 결과: 번호가 1, 2, 1, 2이고 모든 span에 대화 번호가 남음.
+    """
+    meta = {"com.anthropic/session": "v1.conversation"}
+    answer = [("list_sources", {}), ("get_usage", {"source": "fake"})]
+
+    async def calls(client):
+        # 같은 대화에서 대답 두 번
+        for tool, args in answer + answer:
+            await client.call_tool(tool, args, meta=meta)
+
+    run(calls)
+
+    spans = tool_call_spans(capfire)
+    assert [s["attributes"]["number"] for s in spans] == [1, 2, 1, 2]
+    assert {s["attributes"]["conversation"] for s in spans} == {"v1.conversation"}
