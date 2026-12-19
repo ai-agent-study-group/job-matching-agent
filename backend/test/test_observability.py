@@ -9,9 +9,11 @@ def test_configure_logfire_without_token_does_not_send(monkeypatch):
     configure = Mock()
     instrument_pydantic_ai = Mock()
     instrument_httpx = Mock()
+    suppress_scopes = Mock()
     monkeypatch.setattr(observability.logfire, "configure", configure)
     monkeypatch.setattr(observability.logfire, "instrument_pydantic_ai", instrument_pydantic_ai)
     monkeypatch.setattr(observability.logfire, "instrument_httpx", instrument_httpx)
+    monkeypatch.setattr(observability.logfire, "suppress_scopes", suppress_scopes)
 
     observability.configure_logfire()
 
@@ -24,6 +26,7 @@ def test_configure_logfire_without_token_does_not_send(monkeypatch):
         capture_request_body=False,
         capture_response_body=False,
     )
+    suppress_scopes.assert_called_once_with("fastmcp", "mcp-python-sdk")
 
 
 def test_fastapi_instrumentation_drops_parsed_request_arguments(monkeypatch):

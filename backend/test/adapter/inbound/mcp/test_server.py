@@ -2,14 +2,17 @@
 
 서버를 띄우지 않고 메모리 안 클라이언트(fastmcp.Client)로 바로 붙음.
 출처는 정해 둔 공고만 돌려주는 가짜 두 개(FakeSource · OtherSource)라서 네트워크를 쓰지 않음.
+Logfire에 남는 도구 호출 기록은 capfire(Logfire 테스트 도구)로 꺼내 확인함.
 """
 
 import asyncio
 
 import pytest
 from fastmcp import Client
+from fastmcp.server.auth import AccessToken
 from pydantic import BaseModel, ConfigDict
 
+from adapter.inbound.mcp import middleware
 from adapter.inbound.mcp.server import create_server
 from domain.job import JobPosting
 from port.outbound.source import JobSource
@@ -218,3 +221,56 @@ def test_search_jobs_bad_params_tells_wrong_key_and_get_usage(params, wrong_key)
     assert result.is_error
     assert wrong_key in text
     assert "get_usage" in text
+
+
+def tool_call_span(capfire):
+    """Logfire에 남은 MCP 도구 호출 span 하나."""
+    spans = capfire.exporter.exported_spans_as_dict(parse_json_attributes=True)
+    [span] = [s for s in spans if s["name"] == "MCP tool call {tool}"]
+    return span
+
+
+def test_tool_call_is_logged_with_arguments_and_count(capfire):
+    """도구 호출이 도구 이름, 넘긴 값, 결과 수와 함께 Logfire에 남는다.
+
+    목적: 검색이 0건일 때 어느 출처에 어떤 조건으로 검색했는지 기록에서 찾게 함.
+    기대 결과: span 하나에 search_jobs, 넘긴 source와 params, 결과 수 1.
+    """
+    args = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
+    run(lambda client: client.call_tool("search_jobs", args))
+
+    attributes = tool_call_span(capfire)["attributes"]
+    assert attributes["tool"] == "search_jobs"
+    assert attributes["arguments"] == args
+    assert attributes["result_count"] == 1
+
+
+def test_rejected_tool_call_is_logged_with_error(capfire):
+    """조건이 틀려 거절된 호출도 넘긴 값과 오류 문장이 같이 남는다.
+
+    목적: 거절된 호출은 결과가 없어서, 기록이 없으면 LLM이 무엇을 틀렸는지 알 수 없음.
+    기대 결과: span에 넘긴 params와 오류가 있고, 오류 문장에 틀린 키 kw가 들어 있음. 결과 수는 없음.
+    """
+    args = {"source": "fake", "params": {"kw": ["AI Engineer"]}}
+    run(lambda client: client.call_tool("search_jobs", args, raise_on_error=False))
+
+    span = tool_call_span(capfire)
+    [error] = [e for e in span["events"] if e["name"] == "exception"]
+    assert span["attributes"]["arguments"] == args
+    assert "result_count" not in span["attributes"]
+    assert "kw" in error["attributes"]["exception.message"]
+
+
+def test_tool_call_is_logged_with_caller_from_login_token(capfire, monkeypatch):
+    """로그인 토큰이 있으면 부른 사람(토큰의 sub)과 앱(토큰의 client_id)이 같이 남는다.
+
+    목적: claude.ai에서 부른 호출을 사람별, 앱별로 나눠 보게 함.
+    기대 결과: span의 user가 user_01, app이 claude.
+    """
+    token = AccessToken(token="t", client_id="claude", scopes=[], claims={"sub": "user_01"})
+    monkeypatch.setattr(middleware, "get_access_token", lambda: token)
+    run(lambda client: client.call_tool("list_sources", {}))
+
+    attributes = tool_call_span(capfire)["attributes"]
+    assert attributes["user"] == "user_01"
+    assert attributes["app"] == "claude"
