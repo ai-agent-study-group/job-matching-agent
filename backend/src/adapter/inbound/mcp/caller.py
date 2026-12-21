@@ -34,11 +34,6 @@ class Caller:
         conversation = next((meta[key] for key in CONVERSATION_KEYS if key in meta), None)
         return cls(user=_user(), app=_app(meta), conversation=conversation)
 
-    @property
-    def key(self) -> str:
-        """질문을 묶는 기준: 채팅 id, 없으면 부른 사람 + 앱."""
-        return self.conversation or f"{self.user} {self.app}"
-
 
 def _meta(context: MiddlewareContext) -> dict[str, Any]:
     """요청에 실려 온 _meta. 없으면 빈 dict."""
