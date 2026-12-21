@@ -48,7 +48,7 @@ async def profile(body: Annotated[ProfileRequestDTO, File()], request: Request) 
     except AgentRunError as e:
         raise agent_error(e, "Profile extraction failed") from e
     profile = result.output
-    # 값은 개인정보라 개수만 남김. 개수가 0이면 추출이 비었다는 신호
+    # 이력서 추출 결과는 개수만 남김. 개수가 0이면 추출이 비었다는 신호. 검색 조건은 MCP 도구 호출 줄에 남음
     logfire.info(
         "profile result: {job_titles} job titles, {experiences} experiences, {other_skills} skills",
         job_titles=len(profile.job_titles),

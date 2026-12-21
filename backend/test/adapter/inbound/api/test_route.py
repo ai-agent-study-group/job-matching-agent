@@ -104,7 +104,7 @@ def test_profile_returns_profile_from_resume(monkeypatch):
 
 
 def test_profile_logs_only_counts(monkeypatch, capfire):
-    """프로필 결과는 개수만 Logfire에 남김. 직무명 같은 값은 개인정보라 안 남김."""
+    """프로필 결과는 개수만 Logfire에 남김. 이력서에서 뽑은 값은 이 줄에 안 남김."""
     monkeypatch.setattr(app.state, "profile_agent", FakeProfileAgent(), raising=False)
 
     post_resume(RESUME)
