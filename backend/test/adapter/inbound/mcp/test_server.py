@@ -14,7 +14,7 @@ from fastmcp.server.auth import AccessToken
 from mcp.types import Implementation
 from pydantic import BaseModel, ConfigDict
 
-from adapter.inbound.mcp import middleware
+from adapter.inbound.mcp import caller, middleware
 from adapter.inbound.mcp.server import create_server
 from domain.job import JobPosting
 from port.outbound.source import JobSource
@@ -277,7 +277,7 @@ def test_tool_call_is_logged_with_caller_and_app(capfire, monkeypatch):
     기대 결과: span의 user가 user_01, app이 Anthropic/ClaudeAI.
     """
     token = AccessToken(token="t", client_id="claude", scopes=[], claims={"sub": "user_01"})
-    monkeypatch.setattr(middleware, "get_access_token", lambda: token)
+    monkeypatch.setattr(caller, "get_access_token", lambda: token)
     claude_ai = Implementation(name="Anthropic/ClaudeAI", version="1.0.0")
     run(lambda client: client.call_tool("list_sources", {}), client_info=claude_ai)
 
@@ -297,12 +297,29 @@ def parent_of(span):
     return span["parent"]["span_id"] if span["parent"] else None
 
 
-def test_conversation_calls_are_grouped_by_conversation_and_tool(capfire):
-    """claude.ai 대화의 도구 호출은 요청이 달라도 대화 줄 → 도구 묶음 줄 → 도구 호출 줄로 붙는다.
+@pytest.fixture
+def outside_app(monkeypatch):
+    """claude.ai 같은 바깥 앱처럼 trace 없이 온 호출로 다루게 함.
 
-    목적: claude.ai는 도구 호출마다 요청을 따로 보내서, 대화 번호로 한 대화의 흐름을 모아 보게 함.
-    기대 결과: 대화 줄은 맨 위 줄 하나. 연달아 부른 같은 도구는 한 묶음이고, 도구가 바뀌면 새 묶음.
-    도구 호출 줄 제목에 결과 수나 오류가 보임.
+    테스트의 메모리 안 클라이언트는 자기 trace가 서버로 그대로 이어져서, 넘겨 받은 trace가 없다고 바꿔 끼움.
+    """
+    monkeypatch.setattr(middleware, "_has_caller_trace", lambda: False)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """미들웨어가 읽는 시각(초). 값을 바꿔 도구 호출 사이 끊긴 시간을 흉내 냄."""
+    now = [0.0]
+    monkeypatch.setattr(middleware, "monotonic", lambda: now[0])
+    return now
+
+
+def test_outside_calls_are_grouped_by_question_and_tool(capfire, outside_app):
+    """trace 없이 온 호출은 질문 줄 → 도구 묶음 줄 → 도구 호출 줄로 붙는다.
+
+    목적: claude.ai는 도구 호출마다 요청을 따로 보내서, 한 질문에서 부른 흐름을 모아 보게 함.
+    기대 결과: 질문 줄은 맨 위 줄 하나이고 채팅 id가 남음. 연달아 부른 같은 도구는 한 묶음이고,
+    도구가 바뀌면 새 묶음. 도구 호출 줄 제목에 결과 수나 오류가 보임.
     """
     meta = {"com.anthropic/session": "v1.conversation"}
     calls = [
@@ -315,23 +332,22 @@ def test_conversation_calls_are_grouped_by_conversation_and_tool(capfire):
 
     async def main(client):
         for tool, args in calls:
-            # 요청마다 따로 오는 것처럼 바깥 줄을 하나씩 둠
-            with logfire.span("POST /mcp"):
-                await client.call_tool(tool, args, meta=meta, raise_on_error=False)
+            await client.call_tool(tool, args, meta=meta, raise_on_error=False)
 
     run(main)
 
-    [conversation] = spans_named(capfire, "MCP conversation {conversation}")
+    [question] = spans_named(capfire, "{app} 도구 호출")
     groups = spans_named(capfire, "{tool}")
     tool_calls = spans_named(capfire, "MCP tool call {tool}")
-    assert parent_of(conversation) is None
+    assert parent_of(question) is None
+    assert question["attributes"]["conversation"] == "v1.conversation"
     assert [g["attributes"]["tool"] for g in groups] == [
         "list_sources",
         "search_jobs",
         "get_job",
         "search_jobs",
     ]
-    assert {parent_of(g) for g in groups} == {conversation["context"]["span_id"]}
+    assert {parent_of(g) for g in groups} == {question["context"]["span_id"]}
     group_ids = [g["context"]["span_id"] for g in groups]
     assert [parent_of(c) for c in tool_calls] == [group_ids[i] for i in (0, 1, 1, 2, 3)]
     titles = [c["attributes"]["logfire.msg"] for c in tool_calls]
@@ -340,18 +356,113 @@ def test_conversation_calls_are_grouped_by_conversation_and_tool(capfire):
     assert titles[2:] == ["search_jobs → 1개", "get_job", "search_jobs → 1개"]
 
 
-def test_calls_without_conversation_stay_under_the_request(capfire):
-    """대화 번호가 없는 호출(검색 agent)은 지금 요청 아래에 붙고 대화 줄을 만들지 않는다.
+def test_conversation_is_read_from_each_apps_key(capfire, outside_app):
+    """앱마다 다른 _meta 항목 이름에서 채팅 id를 찾는다.
 
-    목적: JMA 앱의 검색은 요청 하나 안에서 agent가 도구를 불러서, 그 요청 아래에서 흐름을 봄.
-    기대 결과: 도구 호출 줄 둘 다 요청 줄과 같은 trace이고, 대화 줄과 도구 묶음 줄은 없음.
-    테스트에서는 fastmcp 중간 줄이 꺼져 있지 않아 그 줄이 부모가 되므로, 부모 대신 trace를 비교함.
+    목적: MCP 표준에 채팅 id 칸이 없어 앱마다 이름이 다름 (claude.ai는 com.anthropic/session,
+    ChatGPT는 openai/session). 어느 앱이든 자기 항목으로 채팅을 나눔.
+    기대 결과: 질문 줄 둘에 각각 claude.ai 채팅 id와 ChatGPT 채팅 id가 남음.
     """
 
     async def main(client):
+        await client.call_tool("list_sources", {}, meta={"com.anthropic/session": "v1.claude"})
+        await client.call_tool("list_sources", {}, meta={"openai/session": "v1/chatgpt"})
+
+    run(main)
+
+    questions = spans_named(capfire, "{app} 도구 호출")
+    assert [q["attributes"]["conversation"] for q in questions] == ["v1.claude", "v1/chatgpt"]
+
+
+def test_long_pause_starts_a_new_question(capfire, outside_app, clock):
+    """도구 호출이 30초 넘게 끊기면 새 질문 줄을 만든다. 채팅 id가 없으면 부른 사람 + 앱으로 묶는다.
+
+    목적: 같은 채팅의 다음 질문을 알려 주는 값이 없어서, 끊긴 시간으로 질문을 나눔.
+    한 대답 안에서는 Claude가 생각하는 동안 끊겨도 30초를 넘지 않음 (2026-12-19 기록 최대 14.5초).
+    기대 결과: 10초 뒤 호출은 같은 질문, 100초 뒤 호출은 새 질문 줄 아래.
+    """
+
+    async def main(client):
+        await client.call_tool("list_sources", {})
+        clock[0] = 10
+        await client.call_tool("get_usage", {"source": "fake"})
+        clock[0] = 100
+        await client.call_tool("list_sources", {})
+
+    run(main)
+
+    questions = spans_named(capfire, "{app} 도구 호출")
+    groups = spans_named(capfire, "{tool}")
+    assert len(questions) == 2
+    question_ids = [q["context"]["span_id"] for q in questions]
+    assert [parent_of(g) for g in groups] == [question_ids[i] for i in (0, 0, 1)]
+
+
+def test_retry_after_a_slow_call_stays_in_the_question(capfire, outside_app, clock, monkeypatch):
+    """오래 걸린 호출 뒤에 바로 다시 부르면 같은 질문에 남는다.
+
+    목적: 출처가 응답하지 않으면 호출이 30초(HTTP 대기 시간)까지 걸리고, Claude가 곧바로 다시 부를 수 있음.
+    끊긴 시간을 앞 호출이 끝난 때부터 재서, 이 재시도를 새 질문으로 나누지 않음.
+    기대 결과: 0초에 시작해 40초에 끝난 검색, 43초에 다시 부른 검색이 질문 줄 하나 아래.
+    """
+
+    async def slow_search(self, params):
+        clock[0] = 40
+        return [POSTING]
+
+    monkeypatch.setattr(FakeSource, "search", slow_search)
+    args = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
+
+    async def main(client):
+        await client.call_tool("search_jobs", args)
+        clock[0] = 43
+        await client.call_tool("search_jobs", args)
+
+    run(main)
+
+    assert len(spans_named(capfire, "{app} 도구 호출")) == 1
+
+
+def test_calls_at_the_same_time_share_the_question(capfire, outside_app, monkeypatch):
+    """동시에 들어온 호출들은 질문 줄 하나 아래에 붙는다.
+
+    목적: Claude는 get_job 여러 개처럼 도구를 한꺼번에 부름. 앞 호출이 끝나기 전에 다음 호출이 와도
+    같은 질문으로 봐야 함.
+    기대 결과: 0.05초 걸리는 검색 두 개를 동시에 불러도 질문 줄 하나.
+    """
+
+    async def slow_search(self, params):
+        await asyncio.sleep(0.05)
+        return [POSTING]
+
+    monkeypatch.setattr(FakeSource, "search", slow_search)
+    args = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
+
+    async def main(client):
+        await asyncio.gather(
+            client.call_tool("search_jobs", args), client.call_tool("search_jobs", args)
+        )
+
+    run(main)
+
+    assert len(spans_named(capfire, "{app} 도구 호출")) == 1
+    assert len(spans_named(capfire, "MCP tool call {tool}")) == 2
+
+
+def test_calls_with_caller_trace_stay_under_it(capfire):
+    """부른 쪽이 trace를 넘겨 준 호출(검색 agent)은 그 trace 아래에 붙고 질문 줄을 만들지 않는다.
+
+    목적: JMA 앱의 검색은 요청 하나 안에서 agent가 도구를 불러서, 그 요청 아래에서 흐름을 봄.
+    채팅 id가 같이 와도 넘겨 받은 trace가 먼저임.
+    기대 결과: 도구 호출 줄 둘 다 요청 줄과 같은 trace이고, 질문 줄과 도구 묶음 줄은 없음.
+    테스트에서는 fastmcp 중간 줄이 꺼져 있지 않아 그 줄이 부모가 되므로, 부모 대신 trace를 비교함.
+    """
+    meta = {"com.anthropic/session": "v1.conversation"}
+
+    async def main(client):
         with logfire.span("search request"):
-            await client.call_tool("list_sources", {})
-            await client.call_tool("get_usage", {"source": "fake"})
+            await client.call_tool("list_sources", {}, meta=meta)
+            await client.call_tool("get_usage", {"source": "fake"}, meta=meta)
 
     run(main)
 
@@ -359,5 +470,30 @@ def test_calls_without_conversation_stay_under_the_request(capfire):
     tool_calls = spans_named(capfire, "MCP tool call {tool}")
     trace = request["context"]["trace_id"]
     assert [c["context"]["trace_id"] for c in tool_calls] == [trace, trace]
-    assert spans_named(capfire, "MCP conversation {conversation}") == []
+    assert spans_named(capfire, "{app} 도구 호출") == []
     assert spans_named(capfire, "{tool}") == []
+
+
+def test_app_falls_back_to_user_agent(monkeypatch):
+    """_meta에 앱 이름이 없으면 HTTP 요청의 User-Agent를 앱 이름으로 쓴다.
+
+    목적: 앱 이름을 _meta에 넣지 않는 앱도 앱별로 나눠 보게 함.
+    기대 결과: _meta에 이름이 있으면 그 이름(claude-code), 없으면 User-Agent(Claude-User).
+    """
+    monkeypatch.setattr(caller, "get_http_headers", lambda: {"user-agent": "Claude-User"})
+    client_info = {"io.modelcontextprotocol/clientInfo": {"name": "claude-code"}}
+
+    assert caller._app(client_info) == "claude-code"
+    assert caller._app({}) == "Claude-User"
+
+
+def test_caller_trace_is_the_current_trace(capfire):
+    """부른 쪽 trace가 있는지는 지금 trace가 있는지로 본다.
+
+    목적: 배포 서버에서는 /mcp 요청 기록을 꺼 둬서, 바깥 앱 호출에는 지금 trace가 없음.
+    JMA 앱 호출은 fastmcp가 _meta의 traceparent를 지금 trace로 삼아 둠.
+    기대 결과: span 밖에서는 False, span 안에서는 True.
+    """
+    assert not middleware._has_caller_trace()
+    with logfire.span("caller"):
+        assert middleware._has_caller_trace()
