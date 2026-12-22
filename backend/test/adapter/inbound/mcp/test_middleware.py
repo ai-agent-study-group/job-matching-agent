@@ -265,7 +265,7 @@ def test_caller_trace_is_the_current_trace(capfire):
     """부른 쪽 trace가 있는지는 지금 trace가 있는지로 본다.
 
     목적: 배포 서버에서는 /mcp 요청 기록을 꺼 둬서, 바깥 앱 호출에는 지금 trace가 없음.
-    JMA 앱 호출은 fastmcp가 _meta의 traceparent를 지금 trace로 삼아 둠.
+    JMA 앱 호출은 같은 프로세스라 agent의 trace가 그대로 이어짐.
     기대 결과: span 밖에서는 False, span 안에서는 True.
     """
     assert not middleware._has_caller_trace()

@@ -6,7 +6,7 @@ from fastmcp import FastMCP
 from fastmcp.server.auth import AuthProvider
 from pydantic import Field
 
-from adapter.inbound.mcp.middleware import ToolCallLogging
+from adapter.inbound.mcp.middleware import ToolCallTracingMiddleware
 from domain.job import JobPosting
 from domain.source import Source
 from port.inbound.registry import RegistryServicePort
@@ -18,7 +18,7 @@ SourceName = Annotated[str, Field(description="A source name returned by list_so
 def create_server(registry: RegistryServicePort, auth: AuthProvider | None = None) -> FastMCP:
     # auth는 HTTP(/mcp)로 오는 요청만 검사. 검색 agent처럼 서버 안에서 바로 부르는 호출은 검사 안 함
     # 미들웨어는 두 호출 모두 지나감
-    mcp = FastMCP("jobs", auth=auth, middleware=[ToolCallLogging()])
+    mcp = FastMCP("jobs", auth=auth, middleware=[ToolCallTracingMiddleware()])
 
     @mcp.tool(annotations=READ_ONLY)
     async def list_sources() -> list[Source]:
