@@ -1,95 +1,15 @@
 """MCP 서버: 등록한 도구와 부른 결과.
 
-서버를 띄우지 않고 메모리 안 클라이언트(fastmcp.Client)로 바로 붙음.
-출처는 정해 둔 공고만 돌려주는 가짜 두 개(FakeSource · OtherSource)라서 네트워크를 쓰지 않음.
+가짜 출처 두 개를 넣은 서버에 메모리 안 클라이언트로 붙음 (conftest.py의 run).
 """
 
-import asyncio
-
 import pytest
-from fastmcp import Client
-from pydantic import BaseModel, ConfigDict
 
-from adapter.inbound.mcp.server import create_server
-from domain.job import JobPosting
-from port.outbound.source import JobSource
 from service.job import JobService
 from service.registry import RegistryService
 
-POSTING = JobPosting(
-    source="fake",
-    id="1",
-    company="ACME",
-    title="AI Engineer",
-    location="München",
-    url="https://example.com/1",
-)
-# 다른 출처의 공고. id가 POSTING과 같음
-OTHER_POSTING = POSTING.model_copy(update={"source": "other", "company": "Globex"})
 
-
-class FakeRequestDTO(BaseModel):
-    """가짜 출처의 검색 조건 형식."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    keywords: list[str]
-
-
-class FakeSource(JobSource):
-    """HTTP 없이 POSTING만 돌려주는 출처."""
-
-    def name(self) -> str:
-        return "fake"
-
-    def description(self) -> str:
-        return "Fake postings"
-
-    async def usage(self) -> type[BaseModel]:
-        return FakeRequestDTO
-
-    async def search(self, params: dict) -> list[JobPosting]:
-        FakeRequestDTO.model_validate(params)
-        return [POSTING]
-
-    async def fetch(self, posting_id: str) -> JobPosting:
-        return POSTING
-
-
-class OtherRequestDTO(BaseModel):
-    """다른 출처의 검색 조건 형식."""
-
-    q: str
-
-
-class OtherSource(FakeSource):
-    """검색 조건과 공고가 FakeSource와 다른 출처."""
-
-    def name(self) -> str:
-        return "other"
-
-    def description(self) -> str:
-        return "Other postings"
-
-    async def usage(self) -> type[BaseModel]:
-        return OtherRequestDTO
-
-    async def fetch(self, posting_id: str) -> JobPosting:
-        return OTHER_POSTING
-
-
-def run(check):
-    """가짜 출처 두 개를 넣은 서버에 클라이언트를 붙여 check(client)를 돌린다."""
-
-    async def main():
-        registry = RegistryService([JobService(FakeSource()), JobService(OtherSource())])
-        async with Client(create_server(registry)) as client:
-            return await check(client)
-
-    return asyncio.run(main())
-
-
-def test_four_tools_registered_read_only():
+def test_four_tools_registered_read_only(run):
     """도구 네 개가 읽기 전용으로 등록된다.
 
     목적: MCP 클라이언트는 서버가 알려 준 도구 목록만 보고 부름. 출처가 늘어도 도구는 그대로임.
@@ -101,7 +21,7 @@ def test_four_tools_registered_read_only():
     assert all(t.annotations.read_only_hint for t in tools)
 
 
-def test_list_sources_returns_names_and_descriptions():
+def test_list_sources_returns_names_and_descriptions(run):
     """list_sources가 출처 어댑터에 적힌 이름과 설명을 돌려준다.
 
     목적: LLM은 설명을 보고 요청에 맞는 출처를 골라, 그 이름을 다른 도구에 넘김.
@@ -117,20 +37,20 @@ def test_list_sources_returns_names_and_descriptions():
     }
 
 
-def test_sources_with_the_same_name_fail_at_assembly():
+def test_sources_with_the_same_name_fail_at_assembly(fake_source, other_source):
     """이름이 같은 출처를 둘 넣으면 조립할 때 오류가 난다.
 
     목적: 이름으로 출처를 찾아서, 겹치면 한 출처가 목록에서 조용히 사라짐.
     기대 결과: RegistryService를 만들 때 ValueError이고, 메시지에 겹친 이름 fake만 들어 있음.
     """
-    sources = [FakeSource(), OtherSource(), FakeSource()]
+    sources = [fake_source(), other_source(), fake_source()]
     with pytest.raises(ValueError) as error:
         RegistryService([JobService(source) for source in sources])
 
     assert str(error.value).endswith("duplicated: fake.")
 
 
-def test_get_usage_returns_the_format_of_the_chosen_source():
+def test_get_usage_returns_the_format_of_the_chosen_source(run):
     """get_usage가 고른 출처의 검색 조건 형식을 돌려준다.
 
     목적: 출처마다 검색 조건이 달라서, 다른 출처의 형식이 가면 LLM이 틀린 params를 보냄.
@@ -143,19 +63,19 @@ def test_get_usage_returns_the_format_of_the_chosen_source():
     assert "q" in other.structured_content["properties"]
 
 
-def test_get_job_with_the_same_id_goes_to_the_chosen_source():
+def test_get_job_with_the_same_id_goes_to_the_chosen_source(run, posting, other_posting):
     """id가 같아도 get_job은 고른 출처의 공고를 돌려준다.
 
     목적: 공고 id는 출처마다 따로 발급해서, 출처가 달라도 같을 수 있음.
-    기대 결과: 같은 id "1"로 fake는 POSTING, other는 OTHER_POSTING.
+    기대 결과: 같은 id "1"로 fake는 posting, other는 other_posting.
     """
 
     def get(source):
         args = {"source": source, "posting_id": "1"}
         return run(lambda client: client.call_tool("get_job", args)).structured_content
 
-    assert get("fake") == POSTING.model_dump()
-    assert get("other") == OTHER_POSTING.model_dump()
+    assert get("fake") == posting.model_dump()
+    assert get("other") == other_posting.model_dump()
 
 
 @pytest.mark.parametrize(
@@ -166,7 +86,7 @@ def test_get_job_with_the_same_id_goes_to_the_chosen_source():
         pytest.param("get_job", {"posting_id": "1"}, id="get_job"),
     ],
 )
-def test_unknown_source_tells_the_names(tool, args):
+def test_unknown_source_tells_the_names(run, tool, args):
     """없는 출처 이름이면 고를 수 있는 이름이 오류로 온다.
 
     목적: LLM이 이름을 지어내도 오류를 보고 스스로 고치게 함.
@@ -182,17 +102,17 @@ def test_unknown_source_tells_the_names(tool, args):
     assert "fake, other" in text
 
 
-def test_search_jobs_returns_postings():
+def test_search_jobs_returns_postings(run, posting):
     """search_jobs를 부르면 출처가 돌려준 공고가 그대로 온다.
 
     목적: 서버 · 서비스를 거치면서 공고가 바뀌거나 빠지지 않는지 확인.
-    기대 결과: 결과가 {"result": [POSTING]}과 같음.
+    기대 결과: 결과가 {"result": [posting]}과 같음.
     """
     # call_tool(도구 이름, 도구 인자 {인자 이름: 값}). search_jobs의 인자는 source와 params
     args = {"source": "fake", "params": {"keywords": ["AI Engineer"]}}
     result = run(lambda client: client.call_tool("search_jobs", args))
 
-    assert result.structured_content == {"result": [POSTING.model_dump()]}
+    assert result.structured_content == {"result": [posting.model_dump()]}
 
 
 @pytest.mark.parametrize(
@@ -205,7 +125,7 @@ def test_search_jobs_returns_postings():
         pytest.param({"keywords": "AI Engineer"}, "keywords", id="wrong-type"),
     ],
 )
-def test_search_jobs_bad_params_tells_wrong_key_and_get_usage(params, wrong_key):
+def test_search_jobs_bad_params_tells_wrong_key_and_get_usage(run, params, wrong_key):
     """params가 틀리면 틀린 키와 get_usage를 부르라는 안내가 오류로 온다.
 
     목적: LLM이 params를 지어내거나 잘못 보내도 무엇이 틀렸는지 보고 스스로 고치게 함.

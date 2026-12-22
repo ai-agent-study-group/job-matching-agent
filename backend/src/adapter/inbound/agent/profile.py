@@ -32,6 +32,8 @@ def create_profile_agent(model: str) -> Agent[None, Profile]:
     # LLM의 출력은 Profile 스키마에 따라 검증됨
     return Agent(
         model,
+        # Logfire 기록에 "profile run"으로 찍히는 이름
+        name="profile",
         output_type=Profile,
         instructions=INSTRUCTIONS,
     )

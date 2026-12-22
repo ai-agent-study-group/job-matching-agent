@@ -103,6 +103,20 @@ def test_profile_returns_profile_from_resume(monkeypatch):
     assert response.json() == PROFILE.model_dump()
 
 
+def test_profile_logs_only_counts(monkeypatch, capfire):
+    """프로필 결과는 개수만 Logfire에 남김. 이력서에서 뽑은 값은 이 줄에 안 남김."""
+    monkeypatch.setattr(app.state, "profile_agent", FakeProfileAgent(), raising=False)
+
+    post_resume(RESUME)
+
+    spans = capfire.exporter.exported_spans_as_dict()
+    [log] = [s for s in spans if s["name"].startswith("profile result")]
+    assert log["attributes"]["job_titles"] == 1
+    assert log["attributes"]["experiences"] == 1
+    assert log["attributes"]["other_skills"] == 0
+    assert "Data Analyst" not in json.dumps(log)
+
+
 def test_profile_accepts_resume_text_as_multipart(monkeypatch):
     """multipart로 온 글도 받는다.
 

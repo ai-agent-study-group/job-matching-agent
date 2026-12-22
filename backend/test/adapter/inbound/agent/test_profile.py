@@ -41,3 +41,8 @@ def test_profile_agent_returns_profile():
     # 계산 필드는 TestModel 출력에 없어도 경력에서 계산됨
     assert result.output.skills == ["SQL"]
     assert result.output.months_of_experience == 36
+
+
+def test_profile_agent_is_named():
+    # Logfire에서 agent별로 나눠 보는 이름 ("profile run")
+    assert create_profile_agent("test").name == "profile"
